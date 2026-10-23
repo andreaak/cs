@@ -164,7 +164,7 @@ namespace HtmlParser.Language.Containers
             de = de.Replace("ü", "u3")
                 .Replace("ö", "o3")
                 .Replace("ä", "a3")
-                .Replace("ß", "ss");  
+                .Replace("ß", "s5");  
 
             switch (_wordClass)
             {

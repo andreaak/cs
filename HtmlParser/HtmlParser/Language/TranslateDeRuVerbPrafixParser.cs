@@ -16,32 +16,34 @@ namespace HtmlParser.Language
         
         private static string[] prefixes =
         {
-            "auf", "ab", "an", "auf", "aus", "bei", "ein", "fest", "her", "hin", "los", "mit", "nach", "teil", "vor", "weg", 
-            "zu","zurück","zusammen","wider",
-            "über","unter","durch","um","wieder","weiter",
-            "be","emp","ent","er","ge","miss","ver","zer",
-            "auseinander", "dran", "entgegen", "fort", "gefangen", "heim", "heran", "heraus", "herein", "herunter", "hierher",
-            "hinauf", "hinaus", "hinein", "hinüber", "hinunter", "hinzu", "hoch", "krumm", "leicht", "mal", "ran", "raus",
-            "rein", "ruber", "schwer", "streng", "übel", "voraus", "vorlieb", "vorweg", "wahr", "wiederauf", "wunder",
-            "bevor", "statt", "verab", "abbe", "vorbei", "abbe", "bean", "aufbe", "entgegen", "dar", 
-            "veran","zuvor", "in", "not", "un", "nachver", "voll", "fehl", "nieder", "frei", "beur", "beauf", "nahe", "berück", "beab", "hervor", "de", "beibe", "bezu",
-            "offen","verein","verei","zufrieden","fertig","beein","voran","vernach","wohl","anzu","verun", "vorüber", "befür", "benach", "dazu", 
-            "vervoll", "mitver", "zurecht", "hinter", "gegenüber", "rück", "überein"
+            "auseinander",
+            "gegenüber", "wiederauf", "zufrieden",
+            "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vernach", "zusammen",
+            "hierher", "hinüber", "vervoll", "vorlieb", "vorüber", "zurecht", "überein",
+            "benach", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "leicht", 
+            "mitver", "nieder", "schwer", "streng", "verein", "vorbei", "voraus", "vorweg", "weiter", "wieder", "wunder", "zurück",
+            "aufbe", "beauf", "beein", "beibe", "befür", "bevor", "durch", "heran", "hinzu", "krumm", "offen", "rüber", 
+            "statt", "unter", "veran", "verab", "verei", "verun", "voran", "wider", "zuvor",
+            "abbe", "anzu", "bean", "beab", "beur", "bezu", "dazu", "dran", "fehl", "fest", "fort", "frei", "heim", "hoch", 
+            "miss", "nach", "nahe", "raus", "rein", "rück", "teil", "voll", "wahr", "wohl", "übel", "über",
+            "auf", "aus", "bei", "dar", "ein", "emp", "ent", "her", "hin", "los", "mal", "mit", "not", "ran", "ver", "vor", "weg", "zer",
+            "ab", "an", "be", "de", "er", "ge", "in", "um", "un", "zu"
         };
 
         private static string[] selectPrefixes =
         {
-            "auf", "ab", "an", "aus", "bei", "ein", "fest", "her", "hin", "los", "mit", "nach", "teil", "vor", "weg", 
-            "zu","zurück","zusammen","wider",
-            "über","unter","durch","um","wieder","weiter",
-            "be","emp","ent","er","ge","miss","ver","zer",
-            "auseinander", "dran", "entgegen", "fort", "gefangen", "heim", "heran", "heraus", "herein", "herunter", "hierher",
-            "hinauf", "hinaus", "hinein", "hinüber", "hinunter", "hinzu", "hoch", "krumm", "leicht", "mal", "ran", "raus",
-            "rein", "ruber", "schwer", "streng", "übel", "voraus", "vorlieb", "vorweg", "wahr", "wiederauf", "wunder",
-            "bevor", "statt", "verab", "abbe", "vorbei", "abbe", "bean", "aufbe", "entgegen", "dar", 
-            "veran","zuvor", "in", "not", "un", "nachver", "voll", "fehl", "nieder", "frei", "beur", "beauf", "nahe", "berück", "beab", "hervor", "de", "beibe", "bezu",
-            "offen","verein","verei","zufrieden","fertig","beein","voran","vernach","wohl","anzu","verun", "vorüber", "befür", "benach", "dazu", 
-            "vervoll", "mitver", "zurecht", "hinter", "gegenüber", "rück", "überein"
+            "auseinander",
+            "gegenüber", "wiederauf", "zufrieden",
+            "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vernach", "zusammen",
+            "hierher", "hinüber", "vervoll", "vorlieb", "vorüber", "zurecht", "überein",
+            "benach", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "leicht",
+            "mitver", "nieder", "schwer", "streng", "verein", "vorbei", "voraus", "vorweg", "weiter", "wieder", "wunder", "zurück",
+            "aufbe", "beauf", "beein", "beibe", "befür", "bevor", "durch", "heran", "hinzu", "krumm", "offen", "rüber",
+            "statt", "unter", "veran", "verab", "verei", "verun", "voran", "wider", "zuvor",
+            "abbe", "anzu", "bean", "beab", "beur", "bezu", "dazu", "dran", "fehl", "fest", "fort", "frei", "heim", "hoch",
+            "miss", "nach", "nahe", "raus", "rein", "rück", "teil", "voll", "wahr", "wohl", "übel", "über",
+            "auf", "aus", "bei", "dar", "ein", "emp", "ent", "her", "hin", "los", "mal", "mit", "not", "ran", "ver", "vor", "weg", "zer",
+            "ab", "an", "be", "de", "er", "ge", "in", "um", "un", "zu"
         };
 
         private Parameters parameters;

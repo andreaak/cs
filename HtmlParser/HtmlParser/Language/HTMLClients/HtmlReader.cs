@@ -38,7 +38,7 @@ namespace HtmlParser.Language.HTMLClients
 
                     if (e.Message.Contains("The remote server returned an error: (429)"))
                     {
-                        //Thread.Sleep(600000);
+                        Thread.Sleep(1000);
                     }
                     else
                     {

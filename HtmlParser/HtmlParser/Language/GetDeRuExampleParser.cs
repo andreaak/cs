@@ -57,6 +57,7 @@ namespace HtmlParser.Language
             if (_type == WordType.Verb)
             {
                 word = SetVerbExample(de);
+                word.WrdClass = _type.ToString().ToLower();
             }
             else
             {

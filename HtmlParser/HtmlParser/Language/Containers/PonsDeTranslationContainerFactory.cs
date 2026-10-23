@@ -12,7 +12,7 @@ namespace HtmlParser.Language.Containers
     {
         protected override string HostUrl => "https://de.pons.com/%C3%BCbersetzung/deutsch-russisch";
         protected override string HostUrl2 => "https://de.pons.com/text-%C3%BCbersetzung/deutsch-russisch?q=";
-        protected string HostUrlText => "https://de.pons.com/text-%C3%BCbersetzung/deutsch-russisch?q=";
+        private string HostUrlText => "https://de.pons.com/text-%C3%BCbersetzung/deutsch-russisch?q=";
 
         public PonsDeTranslationContainerFactory(string de, WordType type)
             : base(de, type)
@@ -86,7 +86,7 @@ namespace HtmlParser.Language.Containers
                 return word;
             }
 
-            word.WrdClass = trItem.Attributes.WordClass;
+            word.WrdClass = attributes.WordClass;
             word.Info = attributes.Info;
             word.DeTranscription = attributes.Phonetics;
             word.VerbClass = attributes.VerbClass;

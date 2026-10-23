@@ -162,6 +162,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Constants.cs" />
+    <Compile Include="Language\Extensions\GermanVerbExamplesPrompt.cs" />
     <Compile Include="Language\HTMLClients\DefaultHtmlClient.cs" />
     <Compile Include="Language\HTMLClients\IHtmlClient.cs" />
     <Compile Include="Language\Containers\WikiTranslationContainerFactory.cs" />
@@ -171,7 +172,6 @@
     <Compile Include="Language\Containers\DictionaryCambridgeOrgTranslationContainerFactory.cs" />
     <Compile Include="Language\Containers\DWDSTranslationContainerFactory.cs" />
     <Compile Include="Language\Containers\PonsDeTranslationContainerFactory.cs" />
-    <Compile Include="Language\DeVerbDicLeoPrapParser.cs" />
     <Compile Include="Language\HTMLClients\HtmlReader.cs" />
     <Compile Include="Language\HTMLClients\LeoHtmlClient.cs" />
     <Compile Include="Language\Extensions\TestFlagsEnumHelper.cs" />

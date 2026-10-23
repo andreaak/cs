@@ -1,9 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using HtmlAgilityPack;
+﻿using HtmlAgilityPack;
 using HtmlParser.Language.Extensions;
 using HtmlParser.Language.HTMLClients;
+using HtmlParser.Language.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace HtmlParser.Language.Containers
 {
@@ -271,6 +273,11 @@ namespace HtmlParser.Language.Containers
 
         private string GetUrl(string de)
         {
+            if(_wordClass == WordType.Subst)
+            {
+                de = FirstCharToUpper(de);
+            }
+            
             return $"{hostUrl}{Uri.EscapeDataString(de)}";
 
 
@@ -280,6 +287,16 @@ namespace HtmlParser.Language.Containers
             //    .Replace("ß", "%c3%9f");
 
             //return $"{hostUrl}{de}/";
+        }
+
+        public static string FirstCharToUpper(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+            {
+                return input;
+            }
+
+            return char.ToUpper(input[0]) + input.Substring(1);
         }
     }
 

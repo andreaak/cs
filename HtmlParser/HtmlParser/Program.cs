@@ -38,32 +38,14 @@ namespace HtmlParser
                 //    return new TranslateRuDeParser(parameters.Order, parameters.WordType);
                 case "deru": 
                     return new TranslateDeRuParser(parameters);
-                case "derulist": 
-                    return new TranslateDeRuVocabularyCornelseParser(parameters.Order);
-                case "deruverb": 
-                    return new TranslateDeRuVerbFormsParser();
-                case "deverbprapparser":
-                    return new TranslateDeVerbPraposParser(parameters);
-                case "rudepair": 
-                    return new TranslateRuDePairParser(parameters.Order, parameters.WordType);
-                case "deverbform":
-                    return new DeVerbFormParser();
-                case "deverbprap":
-                    return new DeVerbDicLeoPrapParser(parameters.Order);
                 case "deruverbpref":
                     return new TranslateDeRuVerbPrefixParser(parameters);
-                case "deruverbfile":
-                    return new TranslateDeRuVerbFilesParser();
-                case "deruverbfilesetlevel":
-                    return new TranslateDeRuVerbFilesSetLevel();
-                case "deruverbfilereparse":
-                    return new TranslateDeRuVerbFilesReparser();
+                case "deverbform":
+                    return new DeVerbFormParser();
                 case "example":
                     return new GetDeRuExampleParser(parameters.Order, parameters.WordType, parameters.Lang);
                 case "gpt_desc":
                     return new GetDeRuAIDescParser(parameters.Order, parameters.WordType, parameters.Lang);
-                case "gpt_audio":
-                    return new GenerateAIDescriptionParser(parameters.Order, parameters.WordType, parameters.Lang);
                 case "delevel":
                     return new GetDeLevelParser(parameters.Order, parameters.WordType);
                 case "dwds":
@@ -72,6 +54,24 @@ namespace HtmlParser
                     return new TranslateDicLeoParser(parameters);
                 case "dewb":
                     return new GetDeWortBedeutungParser(parameters);
+
+
+                case "derulist": 
+                    return new TranslateDeRuVocabularyCornelseParser(parameters.Order);
+                case "deruverb": 
+                    return new TranslateDeRuVerbFormsParser();
+                case "deverbprapparser":
+                    return new TranslateDeVerbPraposParser(parameters);
+                case "rudepair": 
+                    return new TranslateRuDePairParser(parameters.Order, parameters.WordType);
+                case "deruverbfile":
+                    return new TranslateDeRuVerbFilesParser();
+                case "deruverbfilesetlevel":
+                    return new TranslateDeRuVerbFilesSetLevel();
+                case "deruverbfilereparse":
+                    return new TranslateDeRuVerbFilesReparser();
+                case "gpt_audio":
+                    return new GenerateAIDescriptionParser(parameters.Order, parameters.WordType, parameters.Lang);
 
 
                 case "enru": 

@@ -48,9 +48,9 @@ namespace HtmlParser.Language.Containers
             }
 
             _containers = trContainers;
-            return GetWords(trContainers, _word, dei => new WordClass
+            return GetWords(trContainers, _word, de => new WordClass
             {
-                De = dei,
+                De = de,
                 
             }, separator);
         }

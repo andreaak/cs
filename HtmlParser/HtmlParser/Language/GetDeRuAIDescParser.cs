@@ -25,7 +25,7 @@ namespace HtmlParser.Language
 
         public void Parse(IList<string> lines)
         {
-            var temp = lines.Where(l => !string.IsNullOrEmpty(l));//.Distinct();
+            var temp = lines.Where(l => !string.IsNullOrEmpty(l)).Distinct();//.Distinct();
             var list = _order ?
                 temp.OrderBy(l => l).ToArray() :
                 temp.ToArray();
