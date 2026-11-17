@@ -1,4 +1,5 @@
-﻿using HtmlParser.Language.HTMLClients;
+﻿using HtmlParser.Language.Extensions;
+using HtmlParser.Language.HTMLClients;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,13 +14,13 @@ namespace HtmlParser.Language
         public string Example { get; set; }
         public string OtherData { get; set; }
         public WordType Type { get; set; }
-        public IList<DWDSItem> InnenItems { get; set; }
+        public IList<DWDSItem> InnenItems { get; set; } = new List<DWDSItem>();
 
         public int Quantity { get; set; }
 
         public virtual void Write(StreamWriter sw)
         {
-            sw.WriteLine(InnenItems.Any() ? InnenItems[0].Type.ToString().ToLowerInvariant() : "");
+            sw.WriteLine(InnenItems.Any() ? InnenItems[0].Type.ToString().ToLowerInvariant() : Type.GetDEStringType());
             sw.WriteLine("");
             sw.WriteLine(De);
             sw.WriteLine("");

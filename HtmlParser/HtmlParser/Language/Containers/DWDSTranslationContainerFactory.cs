@@ -78,7 +78,7 @@ namespace HtmlParser.Language.Containers
                     if (spans != null && spans[0].InnerText.PonsNormalize().ToLowerInvariant().Contains("grammatik"))
                     {
                         var t = spans[1].SelectSingleNode("./span").InnerText.PonsNormalize();
-                        wt = GetWordType(t);
+                        wt = t.GetDWDSWordType();
                         if (wt == WordType.Adj)
                         {
 
@@ -115,32 +115,6 @@ namespace HtmlParser.Language.Containers
         private HtmlDocument GetHtmlDocument()
         {
             return _document ?? (_document = new HtmlReader().GetHtml(HostUrl + _word));
-        }
-
-        private WordType GetWordType(string value)
-        {
-            var type = value.ToLowerInvariant();
-            
-            switch (type)
-            {
-                case string s when s.Contains("substantiv") :
-                    return WordType.Subst;
-                case string s when s.StartsWith("verb") :
-                    return WordType.Verb;
-                case string s when s.Contains("adjektiv") :
-                    return WordType.Adj;
-                case string s when s.StartsWith("konjunktion") :
-                    return WordType.Konj;
-                case string s when s.StartsWith("adverb") :
-                    return WordType.Adv;
-                case string s when s.Contains("präposition") :
-                    return WordType.Prep;
-                case string s when s.Contains("pronomen") :
-                    return WordType.Pron;
-
-                default:
-                    return WordType.All;
-            }
         }
 
         private List<DWDSItem> GetTranslationItems(HtmlNode mainNode, string word, WordType wt, bool translate)

@@ -8,12 +8,19 @@ using OpenQA.Selenium.Support.UI;
 
 namespace HtmlParser.Language.HTMLClients
 {
-    public class LeoHtmlClient : IHtmlClient
+    public class LeoHtmlClient : BaseHtmlClient
     {
+        public override string Host => "https://dict.leo.org/russisch-deutsch/";
+    }
+
+    public abstract class BaseHtmlClient : IHtmlClient
+    {
+        public abstract string Host { get; }
+        
         public string GetUrl(string word)
         {
             string encodedWord = Uri.EscapeDataString(word);
-            return "https://dict.leo.org/russisch-deutsch/" + encodedWord;
+            return Host + encodedWord;
         }
 
         public string ReadHtml(string url, string cookie)
@@ -22,13 +29,14 @@ namespace HtmlParser.Language.HTMLClients
             {
                 using (var leo = new LeoClient(false))
                 {
-                    LeoResult result = leo.GetWord(url); ;
-                    return leo.GetHtml(url);
+                    LeoResult result = leo.GetWord(url);
+                    return result.Html;
+                    //return leo.GetHtml(url);
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine( ex.ToString());
+                Console.WriteLine(ex.ToString());
             }
 
             return "";
@@ -216,6 +224,7 @@ namespace HtmlParser.Language.HTMLClients
 
             result.Word = word;
             result.Url = url;
+            result.Html = html;
 
             // Пока сохраняем базовую информацию.
             //
@@ -265,6 +274,7 @@ namespace HtmlParser.Language.HTMLClients
         public string Word { get; set; }
 
         public string Url { get; set; }
+        public string Html { get; set; }
 
         public List<LeoMeaning> Meanings { get; set; }
 

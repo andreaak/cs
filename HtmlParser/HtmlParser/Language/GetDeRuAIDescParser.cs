@@ -64,6 +64,7 @@ namespace HtmlParser.Language
                 case WordType.Subst:
                 case WordType.Konj:
                 case WordType.Prep:
+                case WordType.Pron:
                     word = SetDescription(de, _type);
                     break;
                 case WordType.Complex:
@@ -123,7 +124,13 @@ namespace HtmlParser.Language
             if (i.Length > 1)
             {
                 verb.VerbClass = i[1].Replace("{", "").Replace("}", "");
+                if(verb.VerbClass == "refl")
+                {
+                    de = "sich " + de;
+                }
             }
+
+            
 
             verb.GptDescription = ai.GetGptDescription(de, WordType.Verb, lang, verb.VerbClass);
 

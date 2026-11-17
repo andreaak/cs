@@ -37,3 +37,4 @@ Debug
 ipch
 node_modules
 *.VC.*
+secrets.config

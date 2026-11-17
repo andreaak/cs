@@ -18,32 +18,32 @@ namespace HtmlParser.Language
         {
             "auseinander",
             "gegenüber", "wiederauf", "zufrieden",
-            "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vernach", "zusammen",
+            "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vergegen", "vernach", "zusammen",
             "hierher", "hinüber", "vervoll", "vorlieb", "vorüber", "zurecht", "überein",
-            "benach", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "leicht", 
+            "benach", "bereit", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "einver", "leicht", 
             "mitver", "nieder", "schwer", "streng", "verein", "vorbei", "voraus", "vorweg", "weiter", "wieder", "wunder", "zurück",
-            "aufbe", "beauf", "beein", "beibe", "befür", "bevor", "durch", "heran", "hinzu", "krumm", "offen", "rüber", 
-            "statt", "unter", "veran", "verab", "verei", "verun", "voran", "wider", "zuvor",
-            "abbe", "anzu", "bean", "beab", "beur", "bezu", "dazu", "dran", "fehl", "fest", "fort", "frei", "heim", "hoch", 
-            "miss", "nach", "nahe", "raus", "rein", "rück", "teil", "voll", "wahr", "wohl", "übel", "über",
+            "aufbe", "beauf", "beein", "beibe", "befür", "bevor", "bemit", "durch", "heran", "herum", "hinzu", "krumm", "offen", "rüber", 
+            "statt", "unter", "veran", "verab", "verei", "verun", "voran", "vorbe", "wider", "zuvor",
+            "abbe", "anzu", "bean", "beab", "beur", "bezu", "dazu", "dort", "dran", "fehl", "fest", "fort", "frei", "heim", "hoch", 
+            "miss", "nach", "nahe", "raus", "rein", "rück", "teil", "voll", "wahr", "wohl", "übel", "über", "umbe",
             "auf", "aus", "bei", "dar", "ein", "emp", "ent", "her", "hin", "los", "mal", "mit", "not", "ran", "ver", "vor", "weg", "zer",
-            "ab", "an", "be", "de", "er", "ge", "in", "um", "un", "zu"
+            "ab", "an", "be", "de", "er", "ge", "in", "um", "un", "zu", "re"
         };
 
         private static string[] selectPrefixes =
         {
             "auseinander",
             "gegenüber", "wiederauf", "zufrieden",
-            "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vernach", "zusammen",
+            "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vergegen", "vernach", "zusammen",
             "hierher", "hinüber", "vervoll", "vorlieb", "vorüber", "zurecht", "überein",
-            "benach", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "leicht",
+            "benach", "bereit", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "einver", "leicht",
             "mitver", "nieder", "schwer", "streng", "verein", "vorbei", "voraus", "vorweg", "weiter", "wieder", "wunder", "zurück",
-            "aufbe", "beauf", "beein", "beibe", "befür", "bevor", "durch", "heran", "hinzu", "krumm", "offen", "rüber",
-            "statt", "unter", "veran", "verab", "verei", "verun", "voran", "wider", "zuvor",
-            "abbe", "anzu", "bean", "beab", "beur", "bezu", "dazu", "dran", "fehl", "fest", "fort", "frei", "heim", "hoch",
-            "miss", "nach", "nahe", "raus", "rein", "rück", "teil", "voll", "wahr", "wohl", "übel", "über",
+            "aufbe", "beauf", "beein", "beibe", "befür", "bevor", "bemit", "durch", "heran", "herum", "hinzu", "krumm", "offen", "rüber",
+            "statt", "unter", "veran", "verab", "verei", "verun", "voran", "vorbe", "wider", "zuvor",
+            "abbe", "anzu", "bean", "beab", "beur", "bezu", "dazu", "dort", "dran", "fehl", "fest", "fort", "frei", "heim", "hoch",
+            "miss", "nach", "nahe", "raus", "rein", "rück", "teil", "voll", "wahr", "wohl", "übel", "über", "umbe",
             "auf", "aus", "bei", "dar", "ein", "emp", "ent", "her", "hin", "los", "mal", "mit", "not", "ran", "ver", "vor", "weg", "zer",
-            "ab", "an", "be", "de", "er", "ge", "in", "um", "un", "zu"
+            "ab", "an", "be", "de", "er", "ge", "in", "um", "un", "zu", "re"
         };
 
         private Parameters parameters;
@@ -87,6 +87,7 @@ namespace HtmlParser.Language
                         foreach (var word in words)
                         {
                             word.Write(sw2);
+                            sw2.Flush();
                         }
 
                         if (isCanceled)

@@ -111,6 +111,7 @@
       <HintPath>..\packages\Selenium.WebDriver.4.50.0\lib\netstandard2.0\Selenium.WebDriver.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
@@ -162,7 +163,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Constants.cs" />
-    <Compile Include="Language\Extensions\GermanVerbExamplesPrompt.cs" />
+    <Compile Include="Language\Containers\CollinsTranslationContainerFactory.cs" />
+    <Compile Include="Language\Extensions\AIPrompt.cs" />
     <Compile Include="Language\HTMLClients\DefaultHtmlClient.cs" />
     <Compile Include="Language\HTMLClients\IHtmlClient.cs" />
     <Compile Include="Language\Containers\WikiTranslationContainerFactory.cs" />
@@ -175,6 +177,7 @@
     <Compile Include="Language\HTMLClients\HtmlReader.cs" />
     <Compile Include="Language\HTMLClients\LeoHtmlClient.cs" />
     <Compile Include="Language\Extensions\TestFlagsEnumHelper.cs" />
+    <Compile Include="Language\Model\Words\CollinsItem.cs" />
     <Compile Include="Language\Model\Words\WordType.cs" />
     <Compile Include="Language\Model\EnPonsTranslationItem.cs" />
     <Compile Include="Language\GenerateAIDescriptionParser.cs" />
@@ -194,6 +197,7 @@
     <Compile Include="Language\GetDeRuExampleParser.cs" />
     <Compile Include="Language\GetDeWortBedeutungParser.cs" />
     <Compile Include="Language\TranslateDicLeoParser.cs" />
+    <Compile Include="Language\TranslateCollinsVocabularyParser.cs" />
     <Compile Include="Language\TranslateDWDSVocabularyParser.cs" />
     <Compile Include="Language\TranslateEnRuPhrasalVerbParser.cs" />
     <Compile Include="Language\TranslateEnRuVocabularySimpleParser.cs" />
@@ -249,6 +253,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="secrets.config.example" />
+    <None Include="secrets.config" Condition="Exists('secrets.config')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="HtmlParser_TemporaryKey.pfx" />
     <None Include="packages.config" />
   </ItemGroup>

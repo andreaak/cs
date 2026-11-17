@@ -130,6 +130,32 @@ namespace HtmlParser.Language.Extensions
             }
         }
 
+        public static WordType GetDWDSWordType(this string value)
+        {
+            var type = value.ToLowerInvariant();
+
+            switch (type)
+            {
+                case string s when s.Contains("substantiv"):
+                    return WordType.Subst;
+                case string s when s.StartsWith("verb"):
+                    return WordType.Verb;
+                case string s when s.Contains("adjektiv"):
+                    return WordType.Adj;
+                case string s when s.StartsWith("konjunktion"):
+                    return WordType.Konj;
+                case string s when s.StartsWith("adverb"):
+                    return WordType.Adv;
+                case string s when s.Contains("präposition"):
+                    return WordType.Prep;
+                case string s when s.Contains("pronomen"):
+                    return WordType.Pron;
+
+                default:
+                    return WordType.All;
+            }
+        }
+
         public static Language GetLanguage(this string lang)
         {
             switch (lang)
@@ -172,11 +198,17 @@ namespace HtmlParser.Language.Extensions
                 case "n":
                 case "subst":
                 case "noun":
+                case "noun acronym for":
                     return WordType.Subst;
-                case "adj":
+                case "adj":case "adjective":
                     return WordType.Adj;
                 case "verb":
                 case "vb":
+                case "verb intransitive":
+                case "verb transitive, verb intransitive":
+                case "verb transitive":
+                case "intransitive verb":
+                case "transitive verb":
                     return WordType.Verb;
                 case "adv":
                     return WordType.Adv;
@@ -188,6 +220,55 @@ namespace HtmlParser.Language.Extensions
                     return WordType.Konj;
                 default:
                     return WordType.None;
+            }
+        }
+
+
+        public static WordType GetEnType2(this string wordClass)
+        {
+            wordClass = wordClass?.ToLower();
+            
+            
+            
+            switch (wordClass)
+            {
+                case string s when s.Contains("substantiv") || s.Contains("noun"):
+                    return WordType.Subst;
+                case string s when s.StartsWith("verb"):
+                    return WordType.Verb;
+                case string s when s.Contains("adjective"):
+                    return WordType.Adj;
+                case string s when s.StartsWith("conjunction "):
+                    return WordType.Konj;
+                case string s when s.StartsWith("adverb"):
+                    return WordType.Adv;
+                case string s when s.Contains("preposition"):
+                    return WordType.Prep;
+                case string s when s.Contains("pronoun"):
+                    return WordType.Pron;
+                default:
+                    return WordType.None;
+            }
+        }
+
+        public static string GetEnStringType(this WordType wordClass)
+        {
+            switch (wordClass)
+            {
+                case WordType.Subst:
+                    return "noun";
+                case WordType.Adj:
+                    return "adj";
+                case WordType.Verb:
+                    return "verb";
+                case WordType.Adv:
+                    return "adv";
+                case WordType.Prep:
+                    return "prap";
+                case WordType.Konj:
+                    return "konj";
+                default:
+                    return "";
             }
         }
 
@@ -207,6 +288,9 @@ namespace HtmlParser.Language.Extensions
                     return "союз";
                 case WordType.Prep:
                     return "предлог";
+                case WordType.Pron:
+                    return "местоимение";
+
                 case WordType.None:
                     return "";
                 case WordType.Complex:

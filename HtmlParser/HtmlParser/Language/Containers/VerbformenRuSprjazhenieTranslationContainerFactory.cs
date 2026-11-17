@@ -55,7 +55,7 @@ namespace HtmlParser.Language.Containers
 
                 return res;
             }
-
+            
             return value.InnerText.Trim();
         }
 

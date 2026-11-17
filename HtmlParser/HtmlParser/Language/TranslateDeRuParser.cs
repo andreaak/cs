@@ -175,21 +175,21 @@ namespace HtmlParser.Language
                 }
             }
 
-                if (parameters.GetExample)
+            if (parameters.GetExample)
+            {
+                foreach (var word in words)
                 {
-                    foreach (var word in words)
-                    {
-                        word.Example = ai.GetExample(word.De, _type, _type == WordType.Verb ? (word as Verb)?.VerbClass : "", Language.Deutsch);
-                    }
+                    word.Example = ai.GetExample(word.De, _type, _type == WordType.Verb ? (word as Verb)?.VerbClass : "", Language.Deutsch);
                 }
+            }
 
-                if (parameters.AddAIDescription)
+            if (parameters.AddAIDescription)
+            {
+                foreach (var word in words)
                 {
-                    foreach (var word in words)
-                    {
-                        word.GptDescription = ai.GetGptDescription(word.De, _type, Language.Deutsch);
-                    }
+                    word.GptDescription = ai.GetGptDescription(word.De, _type, Language.Deutsch);
                 }
+            }
 
             return words;
         }

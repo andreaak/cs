@@ -86,6 +86,8 @@ namespace HtmlParser
                     return new TranslateEnRuPhrasalVerbParser(parameters);
                 case "enrulistsimple":
                     return new TranslateEnRuVocabularySimpleParser(parameters);
+                case "collins":
+                    return new TranslateCollinsVocabularyParser(parameters);
 
                 default:
                     throw new Exception("wrong parameter");

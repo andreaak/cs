@@ -31,6 +31,8 @@ namespace HtmlParser.Language
                     return GetKonjDescription(de, lang);
                 case WordType.Prep:
                     return GetPrepDescription(de, lang);
+                case WordType.Pron:
+                    return GetPronDescription(de, lang);
                 case WordType.Complex:
                     return SetComplexDescription(de);
                 default:
@@ -89,6 +91,11 @@ namespace HtmlParser.Language
             string part = "предлога";
             return GetGPTDescription(de, part, "präp", lang);
         }
+        private string GetPronDescription(string de, Language lang)
+        {
+            string part = "местоимения";
+            return GetGPTDescription(de, part, "pron", lang);
+        }
 
         private string SetComplexDescription(string de)
         {
@@ -99,21 +106,7 @@ namespace HtmlParser.Language
         {
             try
             {
-                string langItem;
-                switch (lang)
-                {
-                    case Language.Deutsch:
-                        langItem = "немецкого";
-                        break;
-                    case Language.English:
-                        langItem = "английского";
-                        break;
-                    default:
-                        return null;
-                }
-
-                string request =
-                    $"значение {langItem} {part} {de} {GetBaseRequest()}";
+                string request = AIPrompt.Create(de, lang, part);
                 var res = gpt.GetResponse(request);
 
                 return res;
@@ -125,14 +118,6 @@ namespace HtmlParser.Language
             }
 
         }
-
-        private string GetBaseRequest()
-        {
-            return $"с переводом на русский, примерами, синонимами, антонимами, " +
-                $"синонимами на английском, антонимами на английском, " +
-                $"предложное управление, транскрипция и также уровень слова";
-        }
-
 
         public string GetTranslationWithInfo(string de)
         {
@@ -172,89 +157,11 @@ namespace HtmlParser.Language
             }
         }
 
-        public string GetExample(string de, WordType wordType, string verbClass = "", Language lang = Language.Deutsch)
+        public string GetExample(string word, WordType wordType, string verbClass = "", Language lang = Language.Deutsch)
         {
-            string example = "";
-            if (wordType == WordType.Verb)
-            {
-                var request = GetVerbExampleRequest(de, verbClass, lang);
-                example = gpt.GetResponse(request);
-            }
-            else
-            {
-                example = GetExample(de, lang, wordType.GetExampleType());
-            }
-
-            return example;
-        }
-
-        private static string NormalizeGpt(string value)
-        {
-            int index = value.IndexOf(":");
-            if (index >= 0)
-            {
-                return value.Substring(index + 1).Trim();
-            }
-
-            return value.Trim();
-        }
-
-        public static string GetVerbExampleRequest(string word, string verbClass, Language lang)
-        {
-            var value = word.Replace("|", "");
-
-            //string sr = !string.IsNullOrEmpty(verbClass)
-            //    ? $" {GetLanguageRequest(lang)} {verbClass} глагола {value}"
-            //    : $" {GetLanguageRequest(lang)} глагола {value}";
-
-            //string request = $"для каждого значения {sr} выдай пример использования в предложении и перевод предложения на русский язык.";
-            //request += " Значения выдать в одну строку. Между всеми значениями должен быть разделитель \"|\". " +
-            //           " Любые предложения, описания значения слова обязательно разделяются \"|\"" +
-            //           " Другие разделители не использовать." +
-            //           " Должно быть только два предложения на одно значение - сгенерированное и перевод на русский." +
-            //           " Не добавляй лишней информации.";
-
-
-            string sr = !string.IsNullOrEmpty(verbClass)
-                    ? $"{value} {verbClass}"
-                    : $"{value}";
-
-            string request = AIPrompt.CreateExample(sr, lang);
-
-            return request;
-        }
-
-        private static string GetLanguageRequest(Language lang)
-        {
-            switch (lang)
-            {
-                case Language.Deutsch:
-                    return "немецкого";
-                case Language.English:
-                    return "английского";
-                default:
-                    throw new ArgumentException("");
-            }
-
-        }
-
-        public string GetExample(string word, Language lang, string type, string subType = null)
-        {
-            word = word.Replace("|", "");
-
-            string sr = !string.IsNullOrEmpty(type)
-                ? $" {GetLanguageRequest(lang)} {type} {word}"
-                : $" {GetLanguageRequest(lang)} слова '{word}'";
-
-            string request = $"выдай пример использования {sr} в предложении и перевод предложения на русский язык.";
-            request += " Значения выдать в одну строку в указанном порядке с разделителем |." +
-                       " Должно быть только два предложения - сгенерированное и перевод на русский." +
-                       " Не добавляй лишней информации.";
+            string request = AIPrompt.CreateExample(word, lang, wordType, verbClass);
 
             return gpt.GetResponse(request);
         }
     }
-
-
-
 }
