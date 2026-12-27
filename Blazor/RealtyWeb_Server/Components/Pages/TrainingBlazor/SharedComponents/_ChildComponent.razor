@@ -1,0 +1,28 @@
+@*
+КОНСПЕКТ: Каскадные параметры: получатель (уровень 1)
+- [CascadingParameter(Name = "message")] — значение приходит от ближайшего предка <CascadingValue Name="message">; без Name сопоставление идет по типу.
+- Имя свойства может отличаться от имени у предка; важны тип и/или Name.
+- Каскадное значение доступно любому потомку, поэтому не нужно передавать параметр через каждый уровень (_ChildComponent → _GrandChild → _GreatGrandChild).
+*@
+@* Листинг 5.1 (с каскадными параметрами, разд. «Каскадные параметры») *@
+<div class="boxChildComponent">
+    <h5 class="m-1">Ребенок</h5>
+    <h6>@Message</h6>
+    <_GrandChild></_GrandChild>
+</div>
+
+<style>
+    .boxChildComponent {
+        background-color: palegreen;
+        border: 5px solid black;
+        width: 400px;
+        margin-left: 30px;
+        margin-bottom: 10px;
+        padding: 5px;
+    }
+</style>
+
+@code {
+    [CascadingParameter(Name = "message")]
+    public string Message { get; set; } = null!;
+}

@@ -1,0 +1,15 @@
+<UserControl x:Class="WpfTest.Demos.ApplicationDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock x:Name="info" FontFamily="Consolas" Margin="0,0,0,8"/>
+        <WrapPanel>
+            <Button Click="OnSetProp" Padding="6" Margin="0,0,6,6">Application.Properties["counter"]++</Button>
+            <Button Click="OnOpenWindow" Padding="6" Margin="0,0,6,6">Открыть Application.Windows (список)</Button>
+            <Button Click="OnThrow" Padding="6" Margin="0,0,6,6">Бросить исключение (DispatcherUnhandledException)</Button>
+            <Button Click="OnPack" Padding="6" Margin="0,0,6,6">Pack URI ресурса сборки</Button>
+            <Button Click="OnThemeColors" Padding="6" Margin="0,0,6,6">Системные цвета/параметры</Button>
+        </WrapPanel>
+        <TextBox x:Name="output" Height="220" IsReadOnly="True" FontFamily="Consolas" VerticalScrollBarVisibility="Auto"/>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,74 @@
+<UserControl x:Class="WpfTest.Demos.StylesTriggersDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WpfTest.Demos">
+    <UserControl.Resources>
+        <!-- Неявный стиль: применяется ко всем TextBox в области видимости -->
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Padding" Value="3"/>
+            <EventSetter Event="GotFocus" Handler="OnTextBoxGotFocus"/>
+        </Style>
+
+        <Style x:Key="baseButton" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <!-- Наследование: BasedOn + триггеры -->
+        <Style x:Key="fancyButton" TargetType="Button" BasedOn="{StaticResource baseButton}">
+            <Setter Property="Background" Value="LightSteelBlue"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="Gold"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Trigger>
+                <!-- Триггер события запускает анимацию -->
+                <EventTrigger RoutedEvent="Button.Click">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.2" To="1" Duration="0:0:0.6"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- MultiTrigger и DataTrigger -->
+        <Style x:Key="validated" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Style.Triggers>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsFocused" Value="True"/>
+                        <Condition Property="Text" Value=""/>
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="MistyRose"/>
+                </MultiTrigger>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text.Length}" Value="5">
+                    <Setter Property="Background" Value="LightGreen"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <WrapPanel>
+            <Button Style="{StaticResource baseButton}">baseButton</Button>
+            <Button Style="{StaticResource fancyButton}">fancyButton: hover + Click-анимация</Button>
+            <Button Style="{StaticResource fancyButton}" IsEnabled="False">Отключена</Button>
+        </WrapPanel>
+        <TextBlock Text="TextBox (неявный стиль + EventSetter GotFocus):" FontWeight="Bold" Margin="0,8,0,0"/>
+        <TextBox Text="Обычный"/>
+        <TextBlock Text="Пустое и в фокусе — розовый; ровно 5 символов — зелёный:" Margin="0,8,0,0"/>
+        <TextBox Style="{StaticResource validated}"/>
+        <TextBlock x:Name="log" Margin="0,8,0,0" FontStyle="Italic"/>
+
+        <!-- Присоединённое поведение (замена Blend behaviors в чистом WPF 4) -->
+        <TextBlock Text="Присоединённое поведение local:Behaviors.SelectAllOnFocus:" FontWeight="Bold" Margin="0,12,0,0"/>
+        <TextBox Text="Сфокусируйся — весь текст выделится" local:Behaviors.SelectAllOnFocus="True"/>
+    </StackPanel>
+</UserControl>

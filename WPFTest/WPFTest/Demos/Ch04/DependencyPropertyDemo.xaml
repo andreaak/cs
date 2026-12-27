@@ -1,0 +1,21 @@
+<UserControl x:Class="WpfTest.Demos.DependencyPropertyDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WpfTest.Demos">
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+            Ниже — класс <Run FontFamily="Consolas">PercentBox</Run> с собственным свойством зависимости Value:
+            ValidateValueCallback отклоняет отрицательные числа (исключение), CoerceValueCallback обрезает значение до Max,
+            PropertyChangedCallback пишет в журнал. Свойство можно привязать, анимировать и стилизовать.
+        </TextBlock>
+        <local:PercentBox x:Name="box" Value="{Binding ElementName=slider, Path=Value}" Max="100" Height="30"/>
+        <Slider x:Name="slider" Minimum="0" Maximum="150" Margin="0,8"/>
+        <TextBlock>Slider идёт до 150, но Max=100 — значение будет скорректировано (coerce).</TextBlock>
+        <StackPanel Orientation="Horizontal" Margin="0,8">
+            <Button Click="OnSetNegative" Padding="6" Margin="0,0,8,0">Value = -5 (ValidateValue → исключение)</Button>
+            <Button Click="OnClear" Padding="6">ClearValue</Button>
+        </StackPanel>
+        <TextBlock Text="Журнал:" FontWeight="Bold"/>
+        <TextBox x:Name="log" Height="150" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+    </StackPanel>
+</UserControl>

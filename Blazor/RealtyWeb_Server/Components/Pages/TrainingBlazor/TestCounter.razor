@@ -1,0 +1,31 @@
+@*
+КОНСПЕКТ: Состояние через каскадный параметр
+- [CascadingParameter] _StateCounter — получатель общего объекта состояния; изменения свойства Count вызывают StateHasChanged в корне, перерисовываются все потребители.
+- Состояние не теряется при смене страниц, т. к. корневой компонент живет, пока открыто соединение.
+- @bind-value + checked — привязка чекбокса к свойству каскадного объекта.
+*@
+@page "/trainingBlazor/testCounter"
+
+<PageTitle>Состояние</PageTitle>
+
+<h1>Состояние (каскадные параметры)</h1>
+
+<p role="status">Current count: @stateCounter.Count</p>
+
+<button class="btn btn-primary" disabled="@stateCounter.IsDisable" @onclick="IncrementCount">Click me</button>
+<div>Заблокировано: <input type="checkbox" @bind-value="@stateCounter.IsDisable" checked="@(stateCounter.IsDisable ? "checked" : null)" /></div>
+
+<p class="text-muted mt-3">
+    Счетчик хранится в <code>_StateCounter</code> (корневой компонент в Routes.razor, листинг 9.1) и в localStorage
+    (ключ MyCounterValue): он не сбрасывается ни при смене страницы, ни при перезапуске.
+</p>
+
+@code {
+    [CascadingParameter]
+    public _StateCounter stateCounter { get; set; } = null!;
+
+    private void IncrementCount()
+    {
+        stateCounter.Count++;
+    }
+}

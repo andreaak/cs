@@ -1,0 +1,48 @@
+@*
+КОНСПЕКТ: Состояние через службу (DI) и localStorage
+- @inject StateContainerService — общий экземпляр (AddScoped: один на соединение).
+- Подписка stateService.OnStateChange += StateHasChanged в OnInitialized и отписка в Dispose (@implements IDisposable).
+- Значение сохраняется в localStorage (ILocalStorageService) и читается в OnAfterRenderAsync.
+- Компонент можно вставить на любую страницу — состояние единое.
+*@
+@page "/trainingBlazor/testMyCounter"
+@inject RealtyWeb_Server.Utils.StateContainerService stateService;
+@inject ILocalStorageService LocalStorageService;
+@implements IDisposable
+
+<PageTitle>Мой счетчик</PageTitle>
+
+<h3>Служба управления состоянием</h3>
+
+<p role="status">Current count: @stateService.Value</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+@code {
+    internal const string StateKeyName = "StateValue";
+
+    protected override void OnInitialized()
+    {
+        stateService.OnStateChange += StateHasChanged;
+    }
+
+    private void IncrementCount()
+    {
+        stateService.SetValue(++stateService.Value);
+        LocalStorageService.SetStringAsync(StateKeyName, stateService.Value.ToString());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var state = await LocalStorageService.GetStringAsync(StateKeyName);
+        if (state != null && firstRender)
+        {
+            stateService.SetValue(Convert.ToInt32(state));
+        }
+    }
+
+    public void Dispose()
+    {
+        stateService.OnStateChange -= StateHasChanged;
+    }
+}

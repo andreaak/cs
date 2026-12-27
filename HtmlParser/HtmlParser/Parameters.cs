@@ -16,5 +16,6 @@ namespace HtmlParser
         public bool AddDescription { get; set; }
         public bool AddAIDescription { get; set; }
         public bool AddWBDescription { get; set; }
+        public bool AddQuantity { get; set; }
     }
 }

@@ -17,7 +17,8 @@ namespace HtmlParser.Language
             var sense = node.SelectSingleNode("./span[@class='sense']|./span[@class='topic']")?.InnerText.PonsNormalize();
             if (string.IsNullOrEmpty(sense))
             {
-                sense = node.SelectSingleNode(".//h4[@class='text-p2']/span[@class='sense']|.//h4[@class='text-p2']/span[@class='topic']")?.InnerText.PonsNormalize();
+                //sense = node.SelectSingleNode(".//h4[@class='text-p2']/span[@class='sense']|.//h4[@class='text-p2']/span[@class='topic']")?.InnerText.PonsNormalize();
+                sense = node.SelectSingleNode("./div[1]//h4//span[@class='sense']|./div[1]//h4//span[@class='topic']")?.InnerText.PonsNormalize();
             }
             
             var trItems = node.SelectNodes(".//dl[@data-e2e='translation']")?.ToArray() ?? Array.Empty<HtmlNode>();
@@ -75,7 +76,7 @@ namespace HtmlParser.Language
             {
                 if (wordNode.ChildNodes.Any(i => i.Name == "span"))
                 {
-                    var text = wordNode.ChildNodes[0].InnerText.PonsNormalize();
+                    var text = wordNode.ChildNodes[0].InnerText.PonsNormalize().TrimEnd(',').Replace("(st)", "").Replace("(s)", "");
                     if (!text.Equals(word, StringComparison.OrdinalIgnoreCase))
                     {
                         return null;

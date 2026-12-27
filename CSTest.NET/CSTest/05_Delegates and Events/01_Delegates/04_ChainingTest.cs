@@ -31,7 +31,8 @@ namespace CSTest._05_Delegates_and_Events._01_Delegates
             del -= testClass.FirstMethod;
             Debug.WriteLine(string.Join(",", del.GetInvocationList().Select(item => item.Method.Name)));
             del -= testClass.Covariant;
-            Debug.WriteLine(string.Join(",", del.GetInvocationList().Select(item => item.Method.Name)));
+            Assert.That(del, Is.Null);                                      // removing the last handler gives null
+            Assert.Throws<NullReferenceException>(() => del.GetInvocationList());
 
 
             /*

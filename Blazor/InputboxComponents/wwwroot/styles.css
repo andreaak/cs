@@ -1,0 +1,28 @@
+.inputbox-component {
+    padding: 1rem;
+    margin: 0.5rem 0;
+    border: 1px solid #c9c9c9;
+    border-radius: 6px;
+    background-image: url('background.png');
+}
+
+.inputbox-buttonkeeper {
+    display: flex;
+    justify-content: center;
+}
+
+.button-inputbox {
+    background: linear-gradient(#ffa74d, #ff7a00);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.8rem 2.5rem;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #b85600;
+}
+
+.button-inputbox:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #b85600;
+}

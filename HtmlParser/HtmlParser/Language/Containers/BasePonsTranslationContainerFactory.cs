@@ -27,7 +27,7 @@ namespace HtmlParser.Language.Containers
             _type = type;
         }
 
-        public IList<WordClass> GetWords(string separator = "/")
+        public IList<WordClass> GetWords(string separator = " ## ")
         {
             var trContainers = GetTranslationContainer();
 
@@ -55,7 +55,7 @@ namespace HtmlParser.Language.Containers
             }, separator);
         }
 
-        protected IList<WordClass> GetWords(IList<TranslationContainer> trContainers, string de, Func<string, WordClass> emptyCreator, string separator = "/")
+        protected IList<WordClass> GetWords(IList<TranslationContainer> trContainers, string de, Func<string, WordClass> emptyCreator, string separator = " ## ")
         {
             return trContainers.Select(trContainer =>
             {

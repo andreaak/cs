@@ -1,0 +1,75 @@
+@*
+КОНСПЕКТ: Родитель: RenderFragment, @ref, каскад
+- ChildContent — вложенное содержимое тега по умолчанию; именованные фрагменты задаются дочерними тегами <ChildContent>, <First_ChildContent>.
+- @ref="child" — ссылка на экземпляр дочернего компонента: вызов его public-методов (child.ShowMsg()); для HTML-элемента — ElementReference (textInput.FocusAsync()). Ссылка заполняется после отрисовки.
+- Обратный вызов без аргументов: EventCallback OnButtonPress.
+- Атрибуты (сплаттинг): неизвестные атрибуты тега передаются дочернему компоненту (_OtherChild).
+- CascadingValue Value="..." Name="..." — значение для всех потомков без явной передачи параметров.
+*@
+@page "/trainingBlazor/parent"
+
+<PageTitle>Отрисовка</PageTitle>
+
+@* Листинг 4.1. Разметка Parent.razor (гл. 4–5) *@
+<style>
+    .box {
+        background-color: gray;
+        border: 5px solid purple;
+    }
+    .boxParent {
+        background-color: lightgray;
+        border: 5px solid gray;
+        margin-top: 15px;
+    }
+</style>
+
+<h3 class="box" style="width:300px;padding:5px;">Родитель</h3>
+<br />
+<_Child @ref="child" OnButtonPress="ShowAlert">
+    <ChildContent>Сообщение из родителя!</ChildContent>
+    <First_ChildContent>Это первый дочерний компонент!</First_ChildContent>
+    <Another_ChildContent>Отправлено от другого дочернего компонента.</Another_ChildContent>
+</_Child>
+<p><b>@alertText</b></p>
+
+<div class="row mt-1">
+    <div class="col">
+        <button class="btn btn-success" @onclick="ShowNotyf">Показать уведомление Notyf</button>
+    </div>
+</div>
+
+@* @ref для HTML-элемента: структура ElementReference *@
+<div class="mt-2">
+    <input @ref="@textInput" />
+    <button @onclick="() => textInput.FocusAsync()">Фокус</button>
+</div>
+
+<_OtherChild placeholder="Заполнитель из родителя" maxlength="5" pattern="^[А-Яа-яЕе\s]+$"></_OtherChild>
+
+@* Гл. 5: передача данных через несколько уровней вложенности — каскадные параметры *@
+<h5 class="boxParent" style="width:450px;padding:5px;">Родитель</h5>
+<CascadingValue Value="@Message" Name="message">
+    <CascadingValue Value="@Money" Name="money">
+        <_ChildComponent></_ChildComponent>
+    </CascadingValue>
+</CascadingValue>
+
+@code {
+    public string alertText { get; set; } = string.Empty;
+    public _Child? child { get; set; }
+    ElementReference textInput;
+
+    public string Message { get; set; } = "Привет из родителя (Parent)!";
+    public string Money { get; set; } = "20000";
+
+    private void ShowAlert()
+    {
+        alertText = "Кнопка нажата из дочернего компонента";
+        child?.ShowMsg();
+    }
+
+    private void ShowNotyf()
+    {
+        child?.ShowNotyfSuccess();
+    }
+}

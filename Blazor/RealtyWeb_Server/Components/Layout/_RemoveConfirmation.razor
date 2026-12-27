@@ -1,0 +1,60 @@
+@*
+КОНСПЕКТ: Модальное окно подтверждения удаления (Bootstrap)
+- Разметка Bootstrap modal; показывается/скрывается JS-функциями (ShowRemoveConfirmationModal/Hide...), потому что модальные окна Bootstrap управляются JavaScript.
+- [Parameter] IsProcessRunning — блокирует кнопки и меняет текст, пока идет удаление.
+- [Parameter] EventCallback<bool> ConfirmationChanged — сообщает родителю о подтверждении: await ConfirmationChanged.InvokeAsync(true).
+- data-bs-dismiss="modal" — кнопка закрывает окно без вызова C#.
+*@
+@* Универсальное модальное окно подтверждения удаления (гл. 11). Показывается/скрывается JS-функциями из operation.js. *@
+<div class="modal fade" id="removeConfirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                @if (IsProcessRunning)
+                {
+                    <h5 class="modal-title">Удаление</h5>
+                }
+                else
+                {
+                    <h5 class="modal-title">Подтверждение удаления</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                }
+            </div>
+            <div class="modal-body">
+                @if (IsProcessRunning)
+                {
+                    <div class="text-center"><i class="bi-alarm" style="font-size: 2rem; color: cornflowerblue;"></i></div>
+                }
+                else
+                {
+                    <p>Вы действительно хотите удалить элемент?</p>
+                }
+            </div>
+            <div class="modal-footer">
+                @if (IsProcessRunning)
+                {
+                    <button type="button" disabled class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" disabled>Выполнение...</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" @onclick="() => OnConfirmationChanged(true)">Удалить</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public bool IsProcessRunning { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> ConfirmationChanged { get; set; }
+
+    private async Task OnConfirmationChanged(bool val)
+    {
+        if (val) await ConfirmationChanged.InvokeAsync(val);
+    }
+}

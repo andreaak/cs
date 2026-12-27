@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="TestTaskCrossager.Tests/TestTaskCrossager.Tests.csproj" />
   <Project Path="TestTaskCrossager/TestTaskCrossager.csproj" />
 </Solution>

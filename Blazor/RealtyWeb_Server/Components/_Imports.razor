@@ -1,0 +1,28 @@
+﻿@*
+КОНСПЕКТ: Общие директивы @using
+- Действуют на все .razor-файлы каталога и подкаталогов; избавляют от повторных @using в каждом компоненте.
+- @using static ...RenderMode — короткие имена InteractiveServer и т. п.; Microsoft.AspNetCore.Components.Authorization/Authorization — AuthorizeView, [Authorize].
+*@
+@using System.Net.Http
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+@using Radzen
+@using Radzen.Blazor
+@using InputboxComponents
+@using Realty_Models
+@using Realty_Models.TrainingBlazorModels
+@using Realty_Biz.Repository.IRepository
+@using RealtyWeb_Server
+@using RealtyWeb_Server.Utils
+@using RealtyWeb_Server.Utils.IService
+@using RealtyWeb_Server.Components
+@using RealtyWeb_Server.Components.Layout
+@using RealtyWeb_Server.Components.Pages.TrainingBlazor
+@using RealtyWeb_Server.Components.Pages.TrainingBlazor.SharedComponents

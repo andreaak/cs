@@ -1,0 +1,20 @@
+<UserControl x:Class="WpfTest.Demos.WinFormsInteropDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wf="clr-namespace:System.Windows.Forms;assembly=System.Windows.Forms">
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+            WindowsFormsHost размещает элементы Windows Forms внутри WPF-окна. Ограничения: «воздушное пространство» (WinForms-элемент всегда поверх WPF),
+            нет прозрачности, трансформаций и анимации внутри хоста.
+        </TextBlock>
+        <!-- Элемент WinForms прямо в XAML -->
+        <WindowsFormsHost Height="30" HorizontalAlignment="Left" Width="200">
+            <wf:MaskedTextBox x:Name="masked" Mask="(999) 000-0000"/>
+        </WindowsFormsHost>
+        <Button Click="OnRead" Padding="6" HorizontalAlignment="Left" Margin="0,6">Прочитать значение WinForms-элемента</Button>
+
+        <!-- Элемент WinForms, созданный в коде -->
+        <WindowsFormsHost x:Name="gridHost" Height="140" Margin="0,6"/>
+        <TextBlock x:Name="info"/>
+    </StackPanel>
+</UserControl>

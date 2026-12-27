@@ -1,0 +1,14 @@
+<UserControl x:Class="WpfTest.Demos.WindowsDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <WrapPanel>
+            <Button Click="OnModal" Padding="6" Margin="0,0,6,6">Модальный диалог (ShowDialog + DialogResult)</Button>
+            <Button Click="OnModeless" Padding="6" Margin="0,0,6,6">Немодальное окно с Owner</Button>
+            <Button Click="OnShaped" Padding="6" Margin="0,0,6,6">Непрямоугольное окно</Button>
+            <Button Click="OnCommonDialogs" Padding="6" Margin="0,0,6,6">Стандартные диалоги (Open/Save/MessageBox)</Button>
+            <Button Click="OnPosition" Padding="6" Margin="0,0,6,6">Положение и размер главного окна</Button>
+        </WrapPanel>
+        <TextBox x:Name="log" Height="220" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+    </StackPanel>
+</UserControl>

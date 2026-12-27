@@ -1,0 +1,24 @@
+@*
+КОНСПЕКТ: Шаблонный (универсальный) компонент
+- @typeparam TItem — параметр типа; компонент работает с любым типом данных, проверка типов — на этапе компиляции.
+- [Parameter] RenderFragment<TItem> ChildContent — шаблон: родитель определяет разметку элемента; вызов @ChildContent(item) подставляет элемент.
+- [Parameter] IEnumerable<TItem>? Data — данные.
+- Можно несколько шаблонов и ограничения: @typeparam TItem where TItem : class.
+*@
+@typeparam TItem
+@* Листинг 4.3. Шаблонный компонент *@
+<ul>
+    @foreach (TItem item in Data ?? Array.Empty<TItem>())
+    {
+        <li>@ChildContent(item)</li>
+    }
+</ul>
+
+@code
+{
+    [Parameter]
+    public IEnumerable<TItem>? Data { get; set; }
+
+    [Parameter]
+    public RenderFragment<TItem> ChildContent { get; set; } = null!;
+}

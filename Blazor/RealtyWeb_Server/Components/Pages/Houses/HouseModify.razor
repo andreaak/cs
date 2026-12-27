@@ -1,0 +1,224 @@
+@*
+КОНСПЕКТ: Сложная форма с загрузкой файла и внешним компонентом
+- InputSelect @bind-Value="house.RegionId" — выпадающий список из коллекции регионов; значение option = Id.
+- InputFile OnChange="Метод" — выбор файла; InputFileChangeEventArgs.GetMultipleFiles(); IBrowserFile имеет Name, Size, ContentType, OpenReadStream.
+- Схема: файл → temp_*; при сохранении RenameFile → house_*; OldImageUrl удаляется после замены; CrearTemp чистит устаревшие temp_.
+- RadzenHtmlEditor @bind-Value="house.Notes" — WYSIWYG-редактор HTML (сторонняя библиотека Radzen).
+- @oninput="HandleInputLot" — присвоение значения при каждом вводе, чтобы валидация срабатывала сразу.
+- System.IO.FileInfo указан полностью: у Radzen есть одноименный тип.
+*@
+@page "/house/create"
+@page "/house/edit/{Id:int}"
+@attribute [Authorize]
+@inject IRegionRepository _regionRepository
+@inject IHouseRepository _houseRepository
+@inject IFileWork _fileWork
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+<PageTitle>@Caption дом</PageTitle>
+
+<div class="row my-2">
+    <h3 class="card-title text-primary mb-3">@Caption дом</h3>
+</div>
+
+<div class="col-12">
+    @if (IsLoading)
+    {
+        <_LoadingSpinner />
+    }
+    else
+    {
+        @* Листинг 12.5 + выпадающий список регионов + загрузка файла + Radzen HTML-редактор (гл. 13) *@
+        <EditForm Model="house" OnValidSubmit="ModifyHouse">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="row">
+                <div class="col-md-10">
+                    <div class="form-group">
+                        <label>Лот</label>
+                        <ValidationMessage For="()=>house.Lot"></ValidationMessage>
+                        <InputText @bind-Value="house.Lot" @oninput="HandleInputLot" class="form-control" maxlength="3"></InputText>
+                    </div>
+                    <div class="form-group">
+                        <label>Адрес</label>
+                        <ValidationMessage For="()=>house.Address"></ValidationMessage>
+                        <InputText @bind-Value="house.Address" class="form-control"></InputText>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <img src="@house.ImageUrl" class="w-100" />
+                </div>
+            </div>
+            <div class="row pt-3">
+                <div class="form-group col-md-4">
+                    <label>Площадь</label>
+                    <ValidationMessage For="()=>house.Squeare"></ValidationMessage>
+                    <InputNumber @bind-Value="house.Squeare" class="form-control"></InputNumber>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Число комнат</label>
+                    <ValidationMessage For="()=>house.NumOfRoms"></ValidationMessage>
+                    <InputNumber @bind-Value="house.NumOfRoms" class="form-control"></InputNumber>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Цена</label>
+                    <ValidationMessage For="()=>house.Price"></ValidationMessage>
+                    <InputNumber @bind-Value="house.Price" class="form-control"></InputNumber>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Примечание</label>
+                <ValidationMessage For="()=>house.Notes"></ValidationMessage>
+                <RadzenHtmlEditor @bind-Value="house.Notes" style="height:200px;"></RadzenHtmlEditor>
+            </div>
+            <div class="row pt-3">
+                <div class="form-group col-6">
+                    <div class="form-check">
+                        <InputCheckbox @bind-Value="house.IsExclusive" class="form-check-input"></InputCheckbox>
+                        <label class="form-check-label">Эксклюзив</label>
+                    </div>
+                </div>
+                <div class="form-group col-6">
+                    <div class="form-check">
+                        <InputCheckbox @bind-Value="house.IsMortagege" class="form-check-input"></InputCheckbox>
+                        <label class="form-check-label">Ипотека</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row pt-3">
+                <div class="form-group col-md-6">
+                    <label>Регион</label>
+                    <ValidationMessage For="()=>house.RegionId"></ValidationMessage>
+                    <InputSelect @bind-Value="house.RegionId" class="form-select">
+                        <option value="0" disabled="disabled">--Выбор региона--</option>
+                        @foreach (var row in Regions)
+                        {
+                            <option value="@row.Id">@row.Nm</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="form-group pt-4 col-md-6">
+                    <label class="file-upload">
+                        <InputFile OnChange="HandlePictureUpload"></InputFile>Выберите фото
+                    </label>
+                </div>
+            </div>
+            <div class="form-group py-2">
+                <button class="btn btn-primary">@Caption</button>
+                <NavLink href="house" class="btn btn-secondary">Назад к списку</NavLink>
+            </div>
+        </EditForm>
+    }
+</div>
+
+<style>
+    .file-upload {
+        border: 1px solid black;
+        border-radius: 3px;
+        padding: 3px;
+    }
+    .file-upload input {
+        overflow: hidden;
+        width: 0;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private string Caption { get; set; } = "Добавить";
+    private House house { get; set; } = new House() { ImageUrl = "images/default.png" };
+    private IEnumerable<Region> Regions { get; set; } = new List<Region>();
+    private bool IsLoading { get; set; } = true;
+    public string OldImageUrl { get; set; } = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadHouse();
+    }
+
+    private async Task LoadHouse()
+    {
+        Regions = await _regionRepository.GetAll();
+        if (Id > 0)
+        {
+            Caption = "Обновить";
+            house = await _houseRepository.Get(Id);
+        }
+        if (string.IsNullOrEmpty(house.ImageUrl))
+        {
+            house.ImageUrl = "images/default.png";
+        }
+        OldImageUrl = house.ImageUrl ?? string.Empty;
+        _fileWork.CrearTemp();
+        IsLoading = false;
+    }
+
+    private async Task ModifyHouse()
+    {
+        try
+        {
+            if (house.ImageUrl != null && house.ImageUrl.Contains("temp_"))
+            {
+                var newFileName = _fileWork.RenameFile(house.ImageUrl);
+                house.ImageUrl = newFileName;
+            }
+            if (house.Id == 0)
+            {
+                await _houseRepository.Create(house);
+                await _JS.NotyfSuccess("Дом добавлен успешно");
+            }
+            else
+            {
+                await _houseRepository.Update(house);
+                await _JS.NotyfSuccess("Дом обновлен успешно");
+                if (OldImageUrl != house.ImageUrl && !OldImageUrl.Contains("default.png"))
+                {
+                    _fileWork.DeleteFile(OldImageUrl);
+                }
+            }
+            _navigationManager.NavigateTo("house");
+        }
+        catch (Exception ex)
+        {
+            await SweetAlertFailure(ex.Message);
+        }
+    }
+
+    private async Task SweetAlertFailure(string msg)
+    {
+        await _JS.InvokeVoidAsync("ShowSweetAlert", "error", msg);
+    }
+
+    private void HandleInputLot(ChangeEventArgs e)
+    {
+        house.Lot = e.Value as string;
+    }
+
+    // Листинг 12.8. Метод HandlePictureUpload
+    private async Task HandlePictureUpload(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            if (e.GetMultipleFiles().Count > 0)
+            {
+                foreach (var file in e.GetMultipleFiles())
+                {
+                    System.IO.FileInfo fileInfo = new System.IO.FileInfo(file.Name);
+                    if (!(fileInfo.Extension.ToLower() == ".jpg" || fileInfo.Extension.ToLower() == ".png" || fileInfo.Extension.ToLower() == ".jpeg"))
+                    {
+                        await _JS.NotyfError("Вы можете использовать только файлы JPG и PNG");
+                        return;
+                    }
+                    house.ImageUrl = await _fileWork.UploadFile(file);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await _JS.NotyfError(ex.Message);
+        }
+    }
+}

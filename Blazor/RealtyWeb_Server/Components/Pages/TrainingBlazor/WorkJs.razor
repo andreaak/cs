@@ -1,0 +1,98 @@
+@*
+КОНСПЕКТ: Взаимодействие с JavaScript (гл. 7, 10)
+- @inject IJSRuntime _JS; InvokeVoidAsync("функция", арг...) — без результата; InvokeAsync<T> — с результатом (confirm возвращает bool).
+- Вызывать JS нужно после первой отрисовки; в обработчиках событий — можно в любой момент.
+- Notyf и SweetAlert2 — подключенные JS-библиотеки; методы расширения IJSRuntime (NotyfSuccess) скрывают имена функций.
+- Компонент из RCL: <BeautifulButton ... /> + @using Пространство; после завершения асинхронного JS-вызова состояние в UI обновляется через StateHasChanged.
+- DotNetObjectReference.Create(this) + [JSInvokable] — вызов C#-метода из JavaScript.
+*@
+@page "/trainingBlazor/workJs"
+@inject IJSRuntime _JS
+
+<PageTitle>JavaScript</PageTitle>
+<h1>Гл. 7. Взаимодействие с JavaScript (+ гл. 10: библиотека компонентов)</h1>
+
+<h5>confirm()</h5>
+<div>
+    <button class="btn btn-primary" @onclick="ShowConfirm">Кнопка подтверждения</button>
+</div>
+<br />
+<div>
+    @if (IsConfirmed)
+    {
+        <span class="label success">Было сделано подтверждение!</span>
+    }
+    else
+    {
+        <span class="label warning">Подтверждение не было получено!</span>
+    }
+</div>
+
+<h5 class="mt-4">Notyf (методы расширения IJSRuntime)</h5>
+<div class="row">
+    <div class="col">
+        <button class="btn btn-success" @onclick="ShowNotyfSuccess" style="width:200px;">Успех Notyf</button>
+        <button class="btn btn-danger" @onclick="ShowNotyfFailure" style="width:200px;">Неудача Notyf</button>
+    </div>
+</div>
+
+<h5 class="mt-4">SweetAlert2</h5>
+<div class="row">
+    <div class="col">
+        <button class="btn btn-success" @onclick="SweetAlertSuccess" style="width:200px;">Успех SweetAlert2</button>
+        <button class="btn btn-danger" @onclick="SweetAlertFailure" style="width:200px;">Неудача SweetAlert2</button>
+    </div>
+</div>
+
+<h5 class="mt-4">Компонент из библиотеки классов Razor (InputboxComponents)</h5>
+<div>
+    <BeautifulButton Title="Нажми меня!" OnClickCallback="OnClick" ResultAnswer="@resultAnswer"></BeautifulButton>
+</div>
+
+<h5 class="mt-4">Модуль JS + DotNetObjectReference (вызов C# из JS)</h5>
+<button class="btn btn-outline-primary" @onclick="RegisterResize">Подписаться на resize окна</button>
+<p>Размер окна: <b>@size</b></p>
+
+<style>
+    .label { color: white; padding: 8px; }
+    .success { background-color: green; }
+    .warning { background-color: orange; }
+</style>
+
+@code {
+    private string ConfirmText = "Ты уверен, что хочешь нажать?";
+    private bool IsConfirmed { get; set; }
+    private string resultAnswer = string.Empty;
+    private string size = "—";
+    private DotNetObjectReference<WorkJs>? self;
+
+    private async Task ShowConfirm() => IsConfirmed = await _JS.InvokeAsync<bool>("confirm", ConfirmText);
+
+    private async Task ShowNotyfSuccess() => await _JS.NotyfSuccess("Операция выполнена успешно!");
+    private async Task ShowNotyfFailure() => await _JS.NotyfError("Операция не удалась!");
+
+    private async Task SweetAlertSuccess() => await _JS.InvokeVoidAsync("ShowSweetAlert", "success", "Процедура завершена успешно!");
+    private async Task SweetAlertFailure() => await _JS.InvokeVoidAsync("ShowSweetAlert", "error", "Операция не удалась!");
+
+    // Асинхронный JS меняет поле вне цикла рендеринга — уведомляем страницу через StateHasChanged
+    // (в книге для этого использован EditContext.NotifyFieldChanged; результат тот же).
+    private async Task OnClick(MouseEventArgs arg)
+    {
+        await using var task = new ExampleJsInterop(_JS);
+        resultAnswer = await task.Prompt("Дайте ответ!");
+        StateHasChanged();
+    }
+
+    private async Task RegisterResize()
+    {
+        self ??= DotNetObjectReference.Create(this);
+        await _JS.InvokeVoidAsync("BlazorResizeSubscribe", self);
+    }
+
+    [JSInvokable]
+    public void OnResize(int width, int height)
+    {
+        size = $"{width} x {height}";
+        InvokeAsync(StateHasChanged);
+    }
+}

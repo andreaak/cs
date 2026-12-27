@@ -17,7 +17,7 @@ namespace HtmlParser.Language
         private static string[] prefixes =
         {
             "auseinander",
-            "gegenüber", "wiederauf", "zufrieden",
+            "gegenüber", "wiederauf", "zufrieden", "hinterher",
             "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vergegen", "vernach", "zusammen",
             "hierher", "hinüber", "vervoll", "vorlieb", "vorüber", "zurecht", "überein",
             "benach", "bereit", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "einver", "leicht", 
@@ -33,7 +33,7 @@ namespace HtmlParser.Language
         private static string[] selectPrefixes =
         {
             "auseinander",
-            "gegenüber", "wiederauf", "zufrieden",
+            "gegenüber", "wiederauf", "zufrieden", "hinterher",
             "entgegen", "gefangen", "herunter", "hinunter", "nachver", "vergegen", "vernach", "zusammen",
             "hierher", "hinüber", "vervoll", "vorlieb", "vorüber", "zurecht", "überein",
             "benach", "bereit", "berück", "fertig", "heraus", "herein", "hervor", "hinauf", "hinaus", "hinein", "hinter", "einver", "leicht",
@@ -58,8 +58,6 @@ namespace HtmlParser.Language
 
         public void Parse(IList<string> lines)
         {
-            var existing = GetExistingVerbs();
-
             using (var sw = File.CreateText("notFound.txt"))
             {
                 var temp = lines.Where(l => !string.IsNullOrWhiteSpace(l.Trim()))
@@ -74,9 +72,8 @@ namespace HtmlParser.Language
 
                 var t = temp.Select(l => l.Trim().Split(new []{" "}, StringSplitOptions.None)[0]).Distinct().ToArray();
 
-                var newItems = t.Where(w => !existing.Any(w.EndsWith)).ToArray();
-                var withPref = newItems.Where(i => prefixes.Any(i.StartsWith)).ToArray();
-                var noPref = newItems.Where(i => !prefixes.Any(i.StartsWith)).ToArray();
+                var withPref = t.Where(i => prefixes.Any(i.StartsWith)).ToArray();
+                var noPref = t.Where(i => !prefixes.Any(i.StartsWith)).ToArray();
                 var withPref2 = withPref.Where(i => !noPref.Any(i.EndsWith)).ToArray();
 
                 using (var sw2 = File.CreateText("out.txt"))
@@ -107,13 +104,6 @@ namespace HtmlParser.Language
                 //    }
                 //}
             }
-        }
-
-        private IList<string> GetExistingVerbs()
-        {
-            var names = Directory.GetFiles(Constants.VerbFolder).Select(f => f.Replace(Constants.VerbFolder + "\\verb_", "").Replace(".xml", "").DeNormalize()).ToArray();
-            //return names;
-            return new List<string>();
         }
 
         private IList<WordClass> Parse(string line, StreamWriter notFoundSw)
@@ -210,7 +200,7 @@ namespace HtmlParser.Language
 
                         if (word.Ru.IsOther(ru))
                         {
-                            word.Ru += $"(---): {word.Ru.AnotherTranslation(ru)}-!-";
+                            word.Ru += $" ## (---): {word.Ru.AnotherTranslation(ru)}-!-";
                         }
                     }
                     
@@ -218,7 +208,7 @@ namespace HtmlParser.Language
                     sounds.Add(factory3.GetSound());
                 }
 
-                sound = sounds.FirstOrDefault(string.IsNullOrEmpty);
+                sound = sounds.FirstOrDefault(s => !string.IsNullOrEmpty(s));
             }
 
 

@@ -1,0 +1,57 @@
+<UserControl x:Class="WpfTest.Demos.ControlTemplateDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!-- Круглая кнопка: ControlTemplate + TemplateBinding + ContentPresenter + триггеры + VisualState -->
+        <ControlTemplate x:Key="roundButton" TargetType="Button">
+            <Grid>
+                <Ellipse x:Name="body" Fill="{TemplateBinding Background}" Stroke="DarkSlateGray" StrokeThickness="2"/>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="Stroke" Value="Orange"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="body" Property="Fill" Value="Gold"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Переключатель-"выключатель" на основе CheckBox -->
+        <ControlTemplate x:Key="switch" TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal">
+                <Border x:Name="track" Width="46" Height="24" CornerRadius="12" Background="Gray">
+                    <Ellipse x:Name="knob" Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2"/>
+                </Border>
+                <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="track" Property="Background" Value="SeaGreen"/>
+                    <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Шаблон для ProgressBar: Track из PART_Track / PART_Indicator -->
+        <ControlTemplate x:Key="bar" TargetType="ProgressBar">
+            <Grid>
+                <Border Background="#FFDDDDDD" CornerRadius="8"/>
+                <Border x:Name="PART_Track"><Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="SteelBlue" CornerRadius="8"/></Border>
+                <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}" HorizontalAlignment="Center"/>
+            </Grid>
+        </ControlTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">Внешний вид полностью заменён шаблонами, поведение (Click, IsChecked, Value) осталось от исходных элементов.</TextBlock>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Template="{StaticResource roundButton}" Width="90" Height="90" Background="LightSkyBlue">Круглая</Button>
+            <Button Template="{StaticResource roundButton}" Width="60" Height="60" Background="LightPink" Margin="10,0" IsEnabled="False">Off</Button>
+        </StackPanel>
+        <CheckBox Template="{StaticResource switch}" Margin="0,0,0,12">Выключатель (CheckBox)</CheckBox>
+        <ProgressBar Template="{StaticResource bar}" Height="24" Value="{Binding ElementName=sl, Path=Value}" Margin="0,0,0,4"/>
+        <Slider x:Name="sl" Minimum="0" Maximum="100" Value="40"/>
+
+        <Button Click="OnShowTrees" Padding="6" HorizontalAlignment="Left" Margin="0,12,0,0">Показать логическое и визуальное деревья кнопки</Button>
+        <TextBox x:Name="trees" Height="180" FontFamily="Consolas" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+    </StackPanel>
+</UserControl>

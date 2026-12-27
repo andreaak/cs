@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Microsoft.Data.SqlClient;
 using System.Data;
 using TestTaskCrossager.Api.RequestsResponses;
 using TestTaskCrossager.Application.Interfaces;
@@ -75,7 +74,7 @@ namespace TestTaskCrossager.Application.GuestGroups.Commands
 
                     }, token), cancellationToken);
             }
-            catch (SqlException exception) when (exception.Number == 1205)
+            catch (Exception exception) when (exception.IsDeadlock())
             {
                 _logger.LogError(exception, "Failed to complete visit for group {GroupId} after all deadlock retry attempts.", request.GroupId);
 

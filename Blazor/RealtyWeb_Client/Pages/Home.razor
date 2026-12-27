@@ -1,0 +1,27 @@
+@*
+КОНСПЕКТ: Главная страница клиента
+- AuthorizeView + context.User.FindFirst(ClaimTypes.Name)?.Value — имя из claims.
+*@
+@page "/"
+
+<PageTitle>RealtyWeb_Client</PageTitle>
+
+<h1>Blazor WebAssembly (гл. 16)</h1>
+
+<p>Клиентское приложение выполняется целиком в браузере. Данные о новостройках оно получает из Web API <b>RealtyWeb_API</b>.</p>
+
+<AuthorizeView>
+    <Authorized>
+        Вы вошли как <b>@context.User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value</b>
+    </Authorized>
+    <NotAuthorized>
+        Вы не авторизованы. Перейдите <a href="login">Войти</a>
+    </NotAuthorized>
+</AuthorizeView>
+
+<ul class="mt-3">
+    <li><a href="newbuildingList">Новостройки</a> — CRUD через HttpClient (Web API);</li>
+    <li><a href="multipleHttpClients">HttpClients</a> — несколько клиентов из IHttpClientFactory;</li>
+    <li><a href="counter">Counter</a> — защищенная страница ([Authorize]);</li>
+    <li><a href="login">Вход</a> — любое имя и пароль.</li>
+</ul>

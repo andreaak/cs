@@ -1,0 +1,29 @@
+<UserControl x:Class="WpfTest.Demos.ResourcesDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!-- Иерархия ресурсов: поиск идёт вверх по логическому дереву, затем Application, затем система -->
+        <SolidColorBrush x:Key="accent" Color="SteelBlue"/>
+        <!-- x:Shared=False: каждый запрос создаёт новый экземпляр (неразделяемый ресурс) -->
+        <SolidColorBrush x:Key="unshared" x:Shared="False" Color="Orange"/>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+            Нажми "Сменить accent": первый блок использует StaticResource (значение фиксируется при загрузке),
+            второй — DynamicResource (следует за изменениями). Системные цвета — тоже динамические ресурсы.
+        </TextBlock>
+        <Button Click="OnChange" Padding="6" HorizontalAlignment="Left" Margin="0,0,0,8">Сменить accent</Button>
+        <Border Background="{StaticResource accent}" Padding="10" Margin="0,0,0,4"><TextBlock Foreground="White">StaticResource accent</TextBlock></Border>
+        <Border Background="{DynamicResource accent}" Padding="10" Margin="0,0,0,8"><TextBlock Foreground="White">DynamicResource accent</TextBlock></Border>
+
+        <Border Background="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" Padding="10" Margin="0,0,0,8">
+            <TextBlock Foreground="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}">Системный ресурс SystemColors.HighlightBrush</TextBlock>
+        </Border>
+
+        <Button Click="OnUnshared" Padding="6" HorizontalAlignment="Left">Проверить x:Shared=False (две выборки)</Button>
+        <Button Click="OnAppResource" Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">Ресурс уровня Application (FindResource / TryFindResource)</Button>
+        <Button Click="OnTheme" Padding="6" HorizontalAlignment="Left" Margin="0,4,0,0">Подключить словарь ресурсов (MergedDictionaries) на лету</Button>
+        <Button x:Name="themed" Style="{DynamicResource themedButton}" Margin="0,8,0,0" HorizontalAlignment="Left">Эта кнопка стилизуется из подключённого словаря</Button>
+        <TextBlock x:Name="info" Margin="0,8,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+</UserControl>

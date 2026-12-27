@@ -1,0 +1,22 @@
+<UserControl x:Class="WpfTest.Demos.CustomControlsDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WpfTest.Demos">
+    <StackPanel>
+        <GroupBox Header="UserControl: NumericUpDown (с DependencyProperty и RoutedEvent)" Padding="6" Margin="0,0,0,8">
+            <StackPanel>
+                <local:NumericUpDown x:Name="nud" Value="5" Minimum="0" Maximum="10" HorizontalAlignment="Left" ValueChanged="OnNudChanged"/>
+                <TextBlock x:Name="nudInfo" Margin="0,4,0,0"/>
+                <TextBlock Text="Привязка к свойству пользовательского элемента:" Margin="0,4,0,0"/>
+                <Slider Minimum="0" Maximum="10" Value="{Binding ElementName=nud, Path=Value, Mode=TwoWay}"/>
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Header="Пользовательская панель RadialPanel (Measure/Arrange)" Padding="6">
+            <StackPanel>
+                <Slider x:Name="count" Minimum="1" Maximum="12" Value="6" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="OnCount"/>
+                <local:RadialPanel x:Name="radial" Height="240"/>
+            </StackPanel>
+        </GroupBox>
+    </StackPanel>
+</UserControl>

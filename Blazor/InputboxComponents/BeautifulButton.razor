@@ -1,0 +1,25 @@
+@*
+КОНСПЕКТ: Компонент из библиотеки классов Razor (RCL)
+- RCL — проект-библиотека с компонентами, CSS и JS; подключается ссылкой на проект и @using Пространство.
+- Статические файлы библиотеки доступны по пути _content/ИмяБиблиотеки/файл (например, _content/InputboxComponents/styles.css).
+- [Parameter] — данные от родителя; EventCallback<MouseEventArgs> — событие, обработчик задает родитель.
+- Один компонент можно использовать и в Blazor Server, и в WebAssembly.
+*@
+<div class="inputbox-component">
+    <div class="inputbox-buttonkeeper">
+        <button class="button-inputbox" role="button" @onclick="OnClickCallback">@Title</button>
+    </div>
+</div>
+<div>Ваш ответ: @ResultAnswer</div>
+
+@code
+{
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? ResultAnswer { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClickCallback { get; set; }
+}

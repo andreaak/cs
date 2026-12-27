@@ -93,7 +93,8 @@ namespace CSTest._01_Elements_CS._01_Types
         {
             dynamic my = new DynamicClass("Hello");
 
-            Console.WriteLine(my.Field);
+            Console.WriteLine((string)my.Field); // cast: the runtime binder is ambiguous on .NET 9+ otherwise
+            Assert.That((string)my.Field, Is.EqualTo("Hello"));
 
             string variable = my.Method("World");
 
@@ -150,7 +151,7 @@ namespace CSTest._01_Elements_CS._01_Types
             // Динамические поля должны быть проинициализированны перед использованием.
             instance.field = "Hello";
 
-            Console.WriteLine(instance.Method());
+            Assert.That((string)instance.Method(instance.field), Is.EqualTo("Hello")); // Method takes one argument
         }
 
         [Test]

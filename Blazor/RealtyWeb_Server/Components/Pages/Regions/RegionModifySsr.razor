@@ -1,0 +1,90 @@
+@*
+КОНСПЕКТ: Форма при статическом серверном рендеринге (SSR)
+- @attribute [ExcludeFromInteractiveRouting] — страница рендерится без интерактивности: форма уходит обычным HTTP POST, страница перезагружается.
+- EditForm требует FormName="имя" и method="post"; значения привязываются в [SupplyParameterFromForm] свойство.
+- Свойство с [SupplyParameterFromForm] не инициализируют (предупреждение BL0008): значение придет из запроса.
+- Скрытое поле <InputNumber hidden @bind-Value="region.Id"> сохраняет Id между запросами; загрузку записи делают только при Id==0, иначе потеряются правки пользователя.
+- Состояние Scoped-сервиса не переживает запрос; для SSR Mock-репозиторий должен быть Singleton.
+*@
+@page "/region/ssr/create"
+@page "/region/ssr/edit/{Id:int}"
+@* Обработка форм при статическом рендеринге на сервере (гл. 11): страница исключена из интерактивной маршрутизации,
+   EditForm отправляется обычным POST-запросом, значения привязываются через [SupplyParameterFromForm]. *@
+@attribute [ExcludeFromInteractiveRouting]
+@inject IRegionRepository _regionRepository
+@inject NavigationManager _navigationManager
+
+<PageTitle>Регион: форма SSR</PageTitle>
+
+<h3 class="text-primary">@Caption регион (статический SSR)</h3>
+<p class="text-muted">
+    Режим: <b>@(RendererInfo.IsInteractive ? "интерактивный" : "статический SSR")</b>.
+    При отправке формы выполняется обычный POST-запрос и перезагрузка страницы.
+</p>
+
+<div class="col-md-8">
+    <EditForm Model="region" OnValidSubmit="ModifyRegion" FormName="regionEdit" method="post">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <InputNumber hidden @bind-Value="region.Id" />
+        <div class="form-group">
+            <label>Наименование</label>
+            <ValidationMessage For="() => region.Nm" />
+            <InputText @bind-Value="region.Nm" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Код ГИБДД</label>
+            <ValidationMessage For="() => region.GIBDD" />
+            <InputText @bind-Value="region.GIBDD" class="form-control" maxlength="2" />
+        </div>
+        <div class="form-group py-2">
+            <button class="btn btn-primary">@Caption</button>
+            <a href="region" class="btn btn-secondary">К списку (нужен вход)</a>
+        </div>
+    </EditForm>
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="alert alert-danger mt-3">@Error</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    // Без инициализатора: при POST формы значение приходит из запроса (предупреждение BL0008)
+    [SupplyParameterFromForm]
+    private Region? formRegion { get; set; }
+
+    private Region region => formRegion ??= new Region();
+
+    private string Caption => Id == 0 ? "Добавить" : "Обновить";
+    private string? Error { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id != 0) await LoadRegion();
+    }
+
+    // Загружаем регион только при первичной загрузке формы (region.Id == 0): иначе потеряем введенные пользователем значения
+    private async Task LoadRegion()
+    {
+        if (region.Id == 0) formRegion = await _regionRepository.Get(Id);
+    }
+
+    private async Task ModifyRegion()
+    {
+        try
+        {
+            if (region.Id == 0)
+                await _regionRepository.Create(region);
+            else
+                await _regionRepository.Update(region);
+            _navigationManager.NavigateTo("region");
+        }
+        catch (Exception ex)
+        {
+            Error = ex.Message;
+        }
+    }
+}

@@ -1,0 +1,32 @@
+@*
+КОНСПЕКТ: Вложенный компонент и параметры
+- OnParametersSet вызывается при каждом изменении значения [Parameter] родителем, OnInitialized — только при создании.
+- Журнал событий дочернего компонента сопоставляется с журналом родителя.
+*@
+@* Листинг 8.1. Разметка и код компонента _LifecycleNested *@
+<h3>Дочерний компонент</h3>
+<h6>Счетчик: @CountValue</h6>
+<hr />
+@foreach (string item in LogEvents)
+{
+    <h6>@item</h6>
+    <hr />
+}
+
+@code
+{
+    [Parameter]
+    public int CountValue { get; set; }
+
+    List<string> LogEvents = new();
+
+    protected override void OnInitialized()
+    {
+        LogEvents.Add("Вложенный - OnInitialized вызван");
+    }
+
+    protected override void OnParametersSet()
+    {
+        LogEvents.Add("Вложенный - OnParametersSet вызван");
+    }
+}

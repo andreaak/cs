@@ -1,0 +1,26 @@
+@*
+КОНСПЕКТ: Каскадные параметры: уровень 3
+- Получает значение, заданное в самом верхнем компоненте через три уровня вложенности.
+- Любой потомок может прочитать каскадный параметр независимо от глубины.
+*@
+@* Листинг 5.3 *@
+<div class="boxGreatGrandChild">
+    <h5 class="m-1">Правнук</h5>
+    <h6>@Message</h6>
+</div>
+
+<style>
+    .boxGreatGrandChild {
+        background-color: lightblue;
+        border: 5px solid darkviolet;
+        width: 330px;
+        margin-left: 60px;
+        margin-bottom: 10px;
+        padding: 5px;
+    }
+</style>
+
+@code {
+    [CascadingParameter(Name = "message")]
+    public string Message { get; set; } = null!;
+}

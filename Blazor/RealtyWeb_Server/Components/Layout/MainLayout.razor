@@ -1,0 +1,40 @@
+﻿@*
+КОНСПЕКТ: Компонент макета (layout)
+- @inherits LayoutComponentBase; @Body — место вставки содержимого страницы.
+- AuthorizeView/Authorized/NotAuthorized — разметка по состоянию аутентификации; context.User.Identity?.Name — имя пользователя.
+- <RadzenComponents /> — размещает диалоги и уведомления Radzen (DialogService, NotificationService).
+- #blazor-error-ui — блок, который Blazor показывает при необработанном исключении.
+*@
+@inherits LayoutComponentBase
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <AuthorizeView>
+                <Authorized>
+                    <b>Привет, @context.User.Identity?.Name!</b>
+                </Authorized>
+                <NotAuthorized>
+                    <a href="https://learn.microsoft.com/aspnet/core/blazor/" target="_blank">О Blazor</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+@* Диалоги, уведомления и всплывающие подсказки Radzen (гл. 13) *@
+<RadzenComponents />
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

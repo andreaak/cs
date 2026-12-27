@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="InputboxComponents/InputboxComponents.csproj" />
+  <Project Path="RealtyWeb_API/RealtyWeb_API.csproj" />
+  <Project Path="RealtyWeb_Client/RealtyWeb_Client.csproj" />
+  <Project Path="RealtyWeb_Server/RealtyWeb_Server.csproj" />
+  <Project Path="Realty_Biz/Realty_Biz.csproj" />
+  <Project Path="Realty_Db/Realty_Db.csproj" />
+  <Project Path="Realty_HostApp/Realty_HostApp.csproj" />
+  <Project Path="Realty_Models/Realty_Models.csproj" />
+</Solution>

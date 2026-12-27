@@ -1,0 +1,66 @@
+@*
+КОНСПЕКТ: Несколько HttpClient через IHttpClientFactory
+- @inject типизированных клиентов (YandexService, WebApiService) и IHttpClientFactory.
+- factory.CreateClient("webapi") — именованный клиент с предварительно заданными настройками (BaseAddress).
+- Фабрика переиспользует обработчики соединений и обновляет их — устраняет проблемы «ручного» new HttpClient().
+*@
+@page "/multipleHttpClients"
+@using Realty_Models
+@using RealtyWeb_Client.Utils
+@inject YandexService yahooService
+@inject WebApiService webapiService
+@inject IHttpClientFactory factory
+
+<PageTitle>HttpClients</PageTitle>
+
+<h1>Веб API</h1>
+
+Yandex Url: @yandexAddress<br />
+WebApi Url: @webapiAddress
+
+<h4 class="mt-3">Новостройки, полученные через именованный клиент webapi</h4>
+@if (searchResult != null)
+{
+    <ul>
+        @foreach (var row in searchResult)
+        {
+            <li>@row.NameHouse — @row.Address</li>
+        }
+    </ul>
+}
+else if (err.Length > 0)
+{
+    <div class="alert alert-danger">@err</div>
+}
+else
+{
+    <p>Загрузка...</p>
+}
+
+@code {
+    string? yandexAddress;
+    string? webapiAddress;
+    List<Newbuilding>? searchResult;
+    string err = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        yandexAddress = yahooService.GetBaseUrl();
+        webapiAddress = webapiService.GetBaseUrl();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var client = factory.CreateClient("webapi");
+            var search = await client.GetAsync("api/newbuilding");
+            searchResult = await search.Content.ReadFromJsonAsync<List<Newbuilding>>();
+        }
+        catch (Exception ex)
+        {
+            err = ex.Message;
+        }
+    }
+}

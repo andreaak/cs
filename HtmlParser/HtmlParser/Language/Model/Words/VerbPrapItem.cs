@@ -11,6 +11,7 @@ namespace HtmlParser.Language.Model
         public string Ru { get; set; }
         public string Example { get; set; }
         public string Level { get; set; }
+        public string Description { get; set; }
 
         public virtual void Write(StreamWriter sw)
         {
@@ -22,7 +23,7 @@ namespace HtmlParser.Language.Model
             sw.WriteLine(Ru);
             sw.WriteLine(Example);
             sw.WriteLine(Level);
-            sw.WriteLine("");
+            sw.WriteLine(Description);
             sw.WriteLine("");
             sw.WriteLine("");
             sw.WriteLine("");

@@ -20,9 +20,18 @@ namespace HtmlParser
             string file = "list.txt";
             var lines = File.ReadLines(file);
             var parser = GetParser(lines.First());
-            parser.Parse(lines.Skip(1).ToArray());
+            try
+            {
+                parser.Parse(lines.Skip(1).ToArray());
+                Console.WriteLine("Done");
+            }
+            catch (Exception e)
+            {
+                // Catching here lets the parsers' using blocks flush what is already written.
+                Console.WriteLine(e);
+                Console.WriteLine("Stopped because of an error");
+            }
 
-            Console.WriteLine("Done");
             Console.ReadLine();
 
        }
@@ -43,9 +52,9 @@ namespace HtmlParser
                 case "deverbform":
                     return new DeVerbFormParser();
                 case "example":
-                    return new GetDeRuExampleParser(parameters.Order, parameters.WordType, parameters.Lang);
+                    return new GetDeRuExampleParser(parameters.Order, parameters.WordType, parameters.Lang, parameters.GetPreposition);
                 case "gpt_desc":
-                    return new GetDeRuAIDescParser(parameters.Order, parameters.WordType, parameters.Lang);
+                    return new GetDeRuAIDescParser(parameters.Order, parameters.WordType, parameters.Lang, parameters.GetPreposition);
                 case "delevel":
                     return new GetDeLevelParser(parameters.Order, parameters.WordType);
                 case "dwds":

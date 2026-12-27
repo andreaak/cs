@@ -14,6 +14,7 @@ namespace HtmlParser.Language.Extensions
     {
         public string Level { get; set; }
         public string Description { get; set; }
+        public string Translation { get; set; }
         public string Example { get; set; }
         public string SoundEn { get; set; }
         public string SoundUs { get; set; }
@@ -61,11 +62,13 @@ namespace HtmlParser.Language.Extensions
             string desc = factory.GetDescription();
             string soundEn = factory.GetSoundEn();
             string soundUs = factory.GetSoundUs();
+            string translation = factory.GetTranslation();
 
             return new SiteLangModel
             {
                 Level = level,
                 Description = desc,
+                Translation = translation,
                 SoundEn = soundEn,
                 SoundUs = soundUs
             };
@@ -238,7 +241,7 @@ namespace HtmlParser.Language.Extensions
                     return WordType.Verb;
                 case string s when s.Contains("adjective"):
                     return WordType.Adj;
-                case string s when s.StartsWith("conjunction "):
+                case string s when s.StartsWith("conjunction"):
                     return WordType.Konj;
                 case string s when s.StartsWith("adverb"):
                     return WordType.Adv;

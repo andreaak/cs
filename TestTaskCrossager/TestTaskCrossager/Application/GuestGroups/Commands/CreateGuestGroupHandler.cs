@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using TestTaskCrossager.Api.RequestsResponses;
@@ -72,7 +71,7 @@ namespace TestTaskCrossager.Application.GuestGroups.Commands
 
                 }, token), cancellationToken);
             }
-            catch (SqlException exception) when (exception.Number == 1205)
+            catch (Exception exception) when (exception.IsDeadlock())
             {
                 _logger.LogError(exception, "Failed to create guest group with size {Size} after all deadlock retry attempts.", request.Size);
 

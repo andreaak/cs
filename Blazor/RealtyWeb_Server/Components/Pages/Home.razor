@@ -1,0 +1,50 @@
+﻿@*
+КОНСПЕКТ: Главная страница
+- @page "/" — маршрут по умолчанию.
+- [CascadingParameter] получает состояние _StateCounter без передачи параметров по цепочке.
+- Другой компонент вставляется тегом <TestMyCounter /> (страница тоже может быть использована как обычный компонент); общее состояние — через сервис.
+*@
+@page "/"
+
+<PageTitle>RealtyWeb_Server — оглавление</PageTitle>
+
+<h1>Учебное решение по книге «Разработка веб-приложений с помощью Blazor»</h1>
+<p>
+    Е. Д. Умрихин, БХВ-Петербург, 2025. Сквозной проект «агентство недвижимости»; код страниц следует листингам книги.
+    Данные — MS SQL Server в Docker (см. README).
+</p>
+
+@* Гл. 9: состояние счетчика показано на главной странице (листинг к разд. «Использование каскадных параметров») *@
+<div class="alert alert-info">
+    Счетчик из каскадного состояния: <b>@stateCounter.Count</b>
+</div>
+<TestMyCounter />
+
+<table class="table table-sm mt-3">
+    <thead><tr><th>Глава</th><th>Тема</th><th>Страницы</th></tr></thead>
+    <tbody>
+        <tr><td>1</td><td>Хостинг, рендеринг, структура проекта</td><td><a href="trainingBlazor/hosting">Модели хостинга</a>, <a href="counter">Counter</a>, <a href="weather">Weather</a></td></tr>
+        <tr><td>2</td><td>Привязки, список, partial-класс, ComponentBase</td><td><a href="trainingBlazor/bindingFeature">BindingFeature</a>, <a href="trainingBlazor/bindingfeaturePart">Part</a>, <a href="trainingBlazor/bindingfeatureCodeBehind">CodeBehind</a>, <a href="trainingBlazor/showTenants">ShowTenants</a></td></tr>
+        <tr><td>3-5</td><td>Параметры, EventCallback, RenderFragment, @@ref, шаблонные компоненты, сплаттинг, каскадные параметры</td><td><a href="trainingBlazor/showTenants">ShowTenants</a>, <a href="trainingBlazor/parent">Parent</a>, <a href="trainingBlazor/listTenants">ListTenants</a></td></tr>
+        <tr><td>6</td><td>Маршрутизация</td><td><a href="trainingBlazor/studyingRouting">StudyingRouting</a>, <a href="no-such-page">несуществующий маршрут</a></td></tr>
+        <tr><td>7</td><td>JavaScript: confirm, Notyf, SweetAlert2</td><td><a href="trainingBlazor/workJs">WorkJs</a></td></tr>
+        <tr><td>8</td><td>Жизненный цикл</td><td><a href="trainingBlazor/eventsLifecycle">EventsLifecycle</a></td></tr>
+        <tr><td>9</td><td>Состояние: каскад, служба, localStorage</td><td><a href="trainingBlazor/testCounter">TestCounter</a>, <a href="trainingBlazor/testMyCounter">TestMyCounter</a></td></tr>
+        <tr><td>10</td><td>Библиотека классов Razor, Virtualize</td><td><a href="trainingBlazor/workJs">BeautifulButton</a>, <a href="rayons">Районы</a></td></tr>
+        <tr><td>11-12</td><td>Регионы и дома: формы, валидация, SSR, загрузка файлов</td><td><a href="region">Регионы</a>, <a href="region/ssr/create">SSR-форма</a>, <a href="house">Дома</a></td></tr>
+        <tr><td>13</td><td>Radzen: HTML-редактор, DataGrid</td><td><a href="house">Дома → Владельцы</a></td></tr>
+        <tr><td>14</td><td>EF Core, SQL Server, миграции, DbContextFactory</td><td>проекты Realty_Db и Realty_Biz</td></tr>
+        <tr><td>15</td><td>Аутентификация cookie, Web API</td><td><a href="login">Вход</a></td></tr>
+        <tr><td>16</td><td>Blazor WebAssembly + Web API</td><td><a href="trainingBlazor/wasm">RealtyWeb_API, RealtyWeb_Client</a></td></tr>
+        <tr><td>17</td><td>Развертывание</td><td><a href="trainingBlazor/deployment">IIS, nginx</a></td></tr>
+    </tbody>
+</table>
+
+<div class="alert alert-secondary">
+    Для разделов «Регионы» и «Дома» нужен вход: логин <b>admin</b>, пароль <b>123</b> (как в книге).
+</div>
+
+@code {
+    [CascadingParameter]
+    public _StateCounter stateCounter { get; set; } = null!;
+}

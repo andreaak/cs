@@ -1,0 +1,112 @@
+@*
+КОНСПЕКТ: Форма создания и изменения (Create/Update)
+- Два маршрута: "/region/create" и "/region/edit/{Id:int}"; параметр Id==0 — создание.
+- EditForm Model="region" OnValidSubmit="Метод" — форма; OnValidSubmit вызывается только при успешной валидации (OnSubmit — всегда).
+- DataAnnotationsValidator — проверка по атрибутам модели; ValidationSummary — общий список ошибок; ValidationMessage For="() => region.Nm" — ошибка конкретного поля.
+- InputText/InputNumber/InputCheckbox/InputDate/InputSelect/InputTextArea/InputRadioGroup/InputFile — компоненты ввода с @bind-Value; @oninput — проверка при каждом вводе.
+- OnParametersSetAsync загружает запись при открытии формы; try/catch выводит ошибку репозитория через SweetAlert.
+- NavigationManager.NavigateTo("region") — возврат к списку.
+*@
+@page "/region/create"
+@page "/region/edit/{Id:int}"
+@attribute [Authorize]
+@inject IRegionRepository _regionRepository
+@inject NavigationManager _navigationManager
+@inject IJSRuntime _JS
+
+<PageTitle>@Caption регион</PageTitle>
+
+<div class="row my-2">
+    <h3 class="card-title text-primary mb-3">@Caption регион</h3>
+</div>
+
+<div class="col-12">
+    @if (IsLoading)
+    {
+        <_LoadingSpinner />
+    }
+    else
+    {
+        @* Листинг 11.7. Разметка формы для ввода данных *@
+        <EditForm Model="region" OnValidSubmit="ModifyRegion">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="form-group">
+                <label>Наименование</label>
+                <ValidationMessage For="()=>region.Nm"></ValidationMessage>
+                <InputText @bind-Value="region.Nm" class="form-control"></InputText>
+            </div>
+            <div class="form-group">
+                <label>Код ГИБДД</label>
+                <ValidationMessage For="()=>region.GIBDD"></ValidationMessage>
+                <InputText @bind-Value="region.GIBDD" @oninput="HandleInputGIBDD" class="form-control" maxlength="2"></InputText>
+            </div>
+            <div class="form-group py-2">
+                <button class="btn btn-primary">@Caption</button>
+                <NavLink href="region" class="btn btn-secondary">Назад к списку</NavLink>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private string Caption { get; set; } = "Добавить";
+    private Region region { get; set; } = new Region();
+    private bool IsLoading { get; set; } = true;
+
+    // Листинг 11.13
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id == 0)
+        {
+            // Создание нового региона
+            IsLoading = false;
+        }
+        else
+        {
+            // Обновление существующего региона
+            Caption = "Обновить";
+            await LoadRegion();
+        }
+    }
+
+    private async Task LoadRegion()
+    {
+        region = await _regionRepository.Get(Id);
+        IsLoading = false;
+    }
+
+    private async Task ModifyRegion()
+    {
+        try
+        {
+            if (region.Id == 0)
+            {
+                await _regionRepository.Create(region);
+            }
+            else
+            {
+                await _regionRepository.Update(region);
+            }
+            _navigationManager.NavigateTo("region");
+        }
+        catch (Exception ex)
+        {
+            await SweetAlertFailure(ex.Message);
+        }
+    }
+
+    private async Task SweetAlertFailure(string msg)
+    {
+        await _JS.InvokeVoidAsync("ShowSweetAlert", "error", msg);
+    }
+
+    // Проверка кода сразу при вводе
+    private void HandleInputGIBDD(ChangeEventArgs e)
+    {
+        region.GIBDD = e.Value as string;
+    }
+}

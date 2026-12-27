@@ -1,8 +1,45 @@
 ﻿<Window x:Class="WpfTest.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="MainWindow" Height="350" Width="525">
+        Title="WPF 4 — лаборатория по книге Мак-Дональда" Height="720" Width="1100">
+    <Window.Resources>
+        <!-- Группировка списка демо по главам книги (глава 21: CollectionViewSource) -->
+        <CollectionViewSource x:Key="demos" Source="{Binding}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Chapter"/>
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </Window.Resources>
     <Grid>
-        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" MinWidth="150"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <ListBox x:Name="list" Grid.Column="0" ItemsSource="{Binding Source={StaticResource demos}}"
+                 DisplayMemberPath="Title" SelectionChanged="list_SelectionChanged">
+            <ListBox.GroupStyle>
+                <GroupStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Background="#FFDDE6F5" Padding="4"/>
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </ListBox.GroupStyle>
+        </ListBox>
+
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+
+        <DockPanel Grid.Column="2">
+            <Border DockPanel.Dock="Top" Background="#FFF5F5DC" Padding="8" BorderBrush="Gray" BorderThickness="0,0,0,1">
+                <StackPanel>
+                    <TextBlock x:Name="title" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock x:Name="description" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <ContentControl x:Name="host" Margin="8"/>
+        </DockPanel>
     </Grid>
 </Window>

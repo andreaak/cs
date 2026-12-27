@@ -1,0 +1,139 @@
+@*
+КОНСПЕКТ: Привязка данных и события (гл. 2)
+- Односторонняя: @выражение или value="@x" — значение выводится, правка пользователем в объект не попадает.
+- Двусторонняя: @bind="x" — по событию onchange (после потери фокуса); @bind:event="oninput" — при каждом вводе; @bind-value + @bind-value:event — эквивалент; @bind:format, @bind:after.
+- Для checkbox: @bind-value и checked="@(x ? "checked" : null)". Boolean-атрибут: disabled=@false не выводится вовсе.
+- События: @onclick, @ondblclick, @onchange, @onkeyup; обработчик — метод или лямбда: @onclick="() => M(true)"; аргументы MouseEventArgs, ChangeEventArgs (e.Value — object).
+- <select>: @bind="поле" либо @onchange="метод"; элементы <option value="@x"> формируются циклом.
+- @if/@else, @foreach в разметке; блок @code — C#-код компонента; OnInitialized — заполнение данных до первой отрисовки.
+*@
+@page "/trainingBlazor/bindingFeature"
+
+<PageTitle>Привязка свойств</PageTitle>
+
+@* Листинг 2.3. Новый вариант разметки компонента BindingFeature *@
+<h2 class="text-success">Наниматель</h2>
+<div class="row">
+    <div class="col-6 border p-3">
+        <h3 class="text-primary">Панель управления</h3><hr />
+        <div>Оповещать: <input type="checkbox" @bind-value="@tenant.IsSend" checked="@(tenant.IsSend ? "checked" : null)" /></div>
+        <div>
+            Комиссия: <input type="number" step="0.01" @bind-value="@tenant.Commission"
+                             @bind-value:event="oninput" style="width:100px;" />
+        </div>
+        <div>
+            <button class="btn btn-info btn-sm mt-2 mb-2" @onclick="()=> ButtonClicked(true)"
+                    @ondblclick='()=> ButtonDoubleClicked("Кнопка нажата дважды.")'>
+                Нажми здесь
+            </button>
+        </div>
+        <div>
+            Телефоны:
+            <select style="width:120px;" @onchange="SelectedPhonesChanged">
+                <option value="">--Выберите элемент--</option>
+                @foreach (var phone in tenant.Phones)
+                {
+                    <option value="@phone.TypePhone">@phone.TypePhone</option>
+                }
+            </select>
+        </div>
+        <div class="mt-2">
+            Двусторонняя привязка (@@bind, по потере фокуса):
+            <input type="number" step="0.01" @bind="@tenant.Commission" />
+        </div>
+        <div>
+            Двусторонняя привязка (@@bind + @@bind:event="oninput"):
+            <input type="number" step="0.01" @bind="@tenant.Commission" @bind:event="oninput" />
+        </div>
+    </div>
+    <div class="col-6 border p-3">
+        <h3 class="text-primary">Сводка</h3><hr />
+        Ф.И.О.: @tenant.Fio<br />
+        Оповещать: @tenant.IsSend<br />
+        Комиссия: @tenant.Commission<br />
+        Этого нанимателя: @(tenant.IsSend ? "Оповещать" : "Не оповещать")<br />
+        Выбран телефон: @selectedPhone<br />
+        @if (!string.IsNullOrEmpty(selectedPhone))
+        {
+            <p style="margin:0;">Номер: @tenant.Phones.FirstOrDefault(x => x.TypePhone.Equals(selectedPhone))?.NumberPhone</p>
+        }
+        <h4>@Status</h4>
+    </div>
+</div>
+<br />
+
+@* Листинг 2.5. Разметка для определения списка объектов *@
+<h2 class="text-success">Список нанимателей</h2>
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <tbody>
+            @foreach (var row in tenants)
+            {
+                <tr>
+                    <td><input type="text" @bind-value="@row.Fio" @bind-value:event="oninput" /></td>
+                    <td><input type="number" step="0.01" @bind-value="@row.Commission" @bind-value:event="oninput" /></td>
+                    <td><input type="checkbox" @bind-value="@row.IsSend" checked="@(row.IsSend ? "checked" : null)" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<br />
+<h2>Сводка по нанимателям</h2>
+<div class="table-responsive">
+    <table>
+        @foreach (var row in tenants)
+        {
+            <tr>
+                <td>@row.Fio [@row.Commission] рассылка: @(row.IsSend ? "Оповещать" : "Не оповещать")</td>
+            </tr>
+        }
+    </table>
+</div>
+
+@code {
+    private Tenant tenant = new Tenant()
+    {
+        Id = 1,
+        Fio = "Иванов Иван Иванович",
+        Dr = new DateTime(1985, 3, 14),
+        DateContract = new DateTime(2024, 2, 1),
+        Commission = 15000.5,
+        IsSend = true,
+        Phones = new List<Phone>()
+        {
+            new Phone() { Id = 1, TypePhone = "Мобильный", NumberPhone = "+79184003080" },
+            new Phone() { Id = 2, TypePhone = "Домашний", NumberPhone = "2607060" },
+            new Phone() { Id = 3, TypePhone = "Рабочий", NumberPhone = "2355050" }
+        }
+    };
+
+    private string selectedPhone = string.Empty;
+    string Status { get; set; } = "Кнопка еще не нажата!";
+
+    private void ButtonClicked(bool isSingleClick)
+    {
+        Status = $"Кнопка нажата один раз {isSingleClick}";
+    }
+
+    private void ButtonDoubleClicked(string status)
+    {
+        Status = status;
+    }
+
+    private void SelectedPhonesChanged(ChangeEventArgs e)
+    {
+        if (e.Value is not null)
+        {
+            selectedPhone = (string)e.Value;
+        }
+    }
+
+    // Листинг 8.2. Список заполняется в OnInitialized
+    List<Tenant> tenants = new List<Tenant>();
+
+    protected override void OnInitialized()
+    {
+        tenants.AddRange(Tenant.CreateSamples());
+    }
+}

@@ -138,15 +138,20 @@ namespace CSTest._12_MultiThreading._02_Synchronization._01_User
         // Lock - не принимает типов значений, а только ссылочные.
         public void TestMonitor4()
         {
-            Thread[] threads = { new Thread(_01_MonitorThread.FunctionWithError), 
-                                   new Thread(_01_MonitorThread.FunctionWithError), 
-                                   new Thread(_01_MonitorThread.FunctionWithError) };
-
-            foreach (Thread t in threads)
+            // Boxing creates a new object on every call, so Monitor.Exit is called for a lock that was never taken.
+            // The exception is thrown in the worker thread; catch it there, otherwise it would crash the test host.
+            var errors = new System.Collections.Concurrent.ConcurrentBag<Exception>();
+            Thread[] threads = Enumerable.Range(0, 3).Select(_ => new Thread(() =>
             {
-                t.Start();
-            }
-            Thread.Sleep(5000);
+                try { _01_MonitorThread.FunctionWithError(); }
+                catch (Exception e) { errors.Add(e); }
+            })).ToArray();
+
+            foreach (Thread t in threads) t.Start();
+            foreach (Thread t in threads) t.Join();
+
+            Assert.That(errors, Is.Not.Empty);
+            Assert.That(errors, Has.All.InstanceOf<SynchronizationLockException>());
         }
     }
 }

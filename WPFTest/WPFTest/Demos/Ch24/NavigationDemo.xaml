@@ -1,0 +1,15 @@
+<UserControl x:Class="WpfTest.Demos.NavigationDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+            <Button Command="NavigationCommands.BrowseBack" CommandTarget="{Binding ElementName=frame}" Padding="8,2" Margin="0,0,4,0">◀ Назад</Button>
+            <Button Command="NavigationCommands.BrowseForward" CommandTarget="{Binding ElementName=frame}" Padding="8,2" Margin="0,0,12,0">Вперёд ▶</Button>
+            <Button Click="OnHome" Padding="8,2" Margin="0,0,4,0">Страница 1</Button>
+            <Button Click="OnObject" Padding="8,2">Навигация на объект</Button>
+        </StackPanel>
+        <TextBlock x:Name="status" DockPanel.Dock="Bottom" Margin="0,6,0,0"/>
+        <!-- Frame размещает Page внутри обычного окна и ведёт журнал (JournalOwnership) -->
+        <Frame x:Name="frame" NavigationUIVisibility="Hidden" Navigated="OnNavigated" BorderBrush="Gray" BorderThickness="1"/>
+    </DockPanel>
+</UserControl>

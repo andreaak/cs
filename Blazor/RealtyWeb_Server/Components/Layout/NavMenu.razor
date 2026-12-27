@@ -1,0 +1,119 @@
+﻿@*
+КОНСПЕКТ: Навигационное меню
+- NavLink — ссылка, добавляющая CSS-класс active для текущей страницы (обычный <a> этого не делает); Match=NavLinkMatch.All — точное совпадение (для "/").
+- @inject — внедрение сервисов; @implements IDisposable + Dispose() — отписка от событий.
+- [CascadingParameter] получает _StateCounter и показывает значение счетчика.
+- Состояние из сервиса StateContainerService: OnStateChange → InvokeAsync(StateHasChanged) (обновление из контекста, отличного от потока рендеринга).
+- AuthorizeView переключает ссылки Войти/Выйти.
+*@
+@implements IDisposable
+@inject StateContainerService stateService
+@inject ILocalStorageService LocalStorageService
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">RealtyWeb_Server</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Главная
+            </NavLink>
+        </div>
+
+        <div class="nav-group-title px-3">Гл. 1-2. Основы и привязки</div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/hosting">Модели хостинга</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="counter">Counter</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="weather">Weather</NavLink></div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="trainingBlazor/bindingFeature">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Привязка свойств
+            </NavLink>
+        </div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/bindingfeaturePart">Привязка: partial</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/bindingfeatureCodeBehind">Привязка: code-behind</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/showTenants">Наниматели</NavLink></div>
+
+        <div class="nav-group-title px-3">Гл. 4-5. Компоненты</div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/parent">Отрисовка</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/listTenants">Список</NavLink></div>
+
+        <div class="nav-group-title px-3">Гл. 6-9. Маршруты, JS, цикл, состояние</div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/studyingRouting">Маршрутизация</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/workJs">JavaScript</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/eventsLifecycle">Жизненный цикл</NavLink></div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="trainingBlazor/testCounter">Состояние (@stateCounter.Count)</NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="trainingBlazor/testMyCounter">Мой счетчик (@stateService.Value)</NavLink>
+        </div>
+
+        <div class="nav-group-title px-3">Гл. 10. Виртуализация</div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="rayons">Районы</NavLink></div>
+
+        <div class="nav-group-title px-3">Гл. 11-14. CRUD и БД</div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="region">Регионы</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="region/ssr/create">Регион: форма SSR</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="house">Дома</NavLink></div>
+
+        <div class="nav-group-title px-3">Гл. 16-17</div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/wasm">Blazor WebAssembly</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link" href="trainingBlazor/deployment">Развертывание</NavLink></div>
+
+        <AuthorizeView>
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="login">
+                        <i class="bi bi-box-arrow-left" aria-hidden="true"></i> Выйти
+                    </NavLink>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="login">
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Войти
+                    </NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</div>
+
+@code {
+    internal const string StateKeyName = "StateValue";
+
+    [CascadingParameter]
+    public _StateCounter stateCounter { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        stateService.OnStateChange += OnCounterChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var state = await LocalStorageService.GetStringAsync(StateKeyName);
+        if (state != null)
+        {
+            stateService.SetValue(Convert.ToInt32(state));
+        }
+    }
+
+    private void OnCounterChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        stateService.OnStateChange -= OnCounterChanged;
+    }
+}

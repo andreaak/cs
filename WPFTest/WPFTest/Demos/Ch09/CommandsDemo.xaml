@@ -1,0 +1,31 @@
+<UserControl x:Class="WpfTest.Demos.CommandsDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WpfTest.Demos">
+    <UserControl.CommandBindings>
+        <!-- Привязка команд к обработчикам: одна команда — несколько источников -->
+        <CommandBinding Command="ApplicationCommands.New" Executed="OnNew" CanExecute="OnNewCanExecute"/>
+        <CommandBinding Command="{x:Static local:CommandsDemo.Shout}" Executed="OnShout" CanExecute="OnShoutCanExecute"/>
+    </UserControl.CommandBindings>
+    <UserControl.InputBindings>
+        <KeyBinding Key="F5" Command="{x:Static local:CommandsDemo.Shout}" CommandParameter="F5 нажата"/>
+    </UserControl.InputBindings>
+    <DockPanel>
+        <ToolBar DockPanel.Dock="Top">
+            <Button Command="ApplicationCommands.New" Content="New (Ctrl+N)"/>
+            <Button Command="{x:Static local:CommandsDemo.Shout}" CommandParameter="кнопка панели">Крикнуть (F5)</Button>
+            <Separator/>
+            <Button Command="ApplicationCommands.Copy" CommandTarget="{Binding ElementName=text}">Copy</Button>
+            <Button Command="ApplicationCommands.Paste" CommandTarget="{Binding ElementName=text}">Paste</Button>
+            <Button Command="ApplicationCommands.Undo" CommandTarget="{Binding ElementName=text}">Undo</Button>
+        </ToolBar>
+        <StackPanel>
+            <CheckBox x:Name="allow" IsChecked="True" Margin="0,8">Команда New разрешена (CanExecute) — снимите флажок, кнопка станет недоступной</CheckBox>
+            <TextBox x:Name="text" Height="60" AcceptsReturn="True" Text="Встроенные команды Copy/Paste/Undo работают в TextBox без кода"/>
+            <TextBlock Text="Команда в контекстном меню и в Button тоже получает CanExecute автоматически:" Margin="0,8,0,0"/>
+            <Button Command="ApplicationCommands.Open" Content="Open" HorizontalAlignment="Left" Margin="0,4"/>
+            <TextBlock Text="(для Open нет CommandBinding, поэтому кнопка отключена)" FontStyle="Italic"/>
+            <TextBox x:Name="log" Margin="0,8,0,0" Height="120" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+        </StackPanel>
+    </DockPanel>
+</UserControl>

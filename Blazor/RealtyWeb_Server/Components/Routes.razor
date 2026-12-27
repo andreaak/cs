@@ -1,0 +1,25 @@
+﻿@*
+КОНСПЕКТ: Маршрутизатор и авторизация маршрутов
+- Router AppAssembly — сборка, в которой ищутся компоненты с @page; <Found Context="routeData"> — страница найдена; NotFoundPage — страница для неизвестных адресов.
+- AuthorizeRouteView вместо RouteView: проверяет [Authorize] страницы; <NotAuthorized> — нет доступа; <Authorizing> — идет проверка.
+- FocusOnNavigate — после перехода переводит фокус на элемент (h1) — доступность.
+- _StateCounter оборачивает весь Router и каскадом передает состояние всем страницам.
+*@
+@* _StateCounter: каскадный провайдер состояния счетчика (гл. 9). AuthorizeRouteView: авторизация маршрутов (гл. 15). *@
+<_StateCounter>
+    <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+        <Found Context="routeData">
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                <NotAuthorized>
+                    <h1>Извините</h1>
+                    <p>Вы не авторизованы для доступа к этой странице.</p>
+                    <p>Нажмите <a href="login" target="_top">здесь</a>, чтобы войти в систему.</p>
+                </NotAuthorized>
+                <Authorizing>
+                    <h1>Выполняется авторизация</h1>
+                </Authorizing>
+            </AuthorizeRouteView>
+        </Found>
+    </Router>
+</_StateCounter>

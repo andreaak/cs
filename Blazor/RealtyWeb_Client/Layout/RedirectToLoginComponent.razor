@@ -1,0 +1,13 @@
+@*
+КОНСПЕКТ: Перенаправление на страницу входа
+- Компонент без разметки: в OnInitialized вызывает NavigationManager.NavigateTo("login").
+- Используется в <NotAuthorized>, чтобы автоматически отправлять неавторизованного пользователя на вход.
+*@
+@inject NavigationManager _NavigationManager
+
+@code {
+    protected override void OnInitialized()
+    {
+        _NavigationManager.NavigateTo("login");
+    }
+}

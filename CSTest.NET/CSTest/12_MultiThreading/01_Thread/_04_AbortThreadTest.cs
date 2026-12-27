@@ -15,8 +15,7 @@ namespace CSTest._12_MultiThreading._01_Thread
             _04_AbortThread mtl = new _04_AbortThread("Поток");
             Thread.Sleep(1000); // разрешить порожденному потоку начать свое выполнение 
             Debug.WriteLine("Прерывание потока.");
-            mtl.Thrd.Abort();
-            mtl.Thrd.Join(); // ожидать прерывания потока 
+            Assert.Throws<PlatformNotSupportedException>(() => mtl.Thrd.Abort()); // Thread.Abort is not supported in .NET Core/5+
             Debug.WriteLine("Основной поток прерван.");
             /*
             Поток начат.
@@ -39,8 +38,7 @@ namespace CSTest._12_MultiThreading._01_Thread
             _04_AbortThread2 mtl = new _04_AbortThread2("Поток");
             Thread.Sleep(1000); // разрешить порожденному потоку начать свое выполнение 
             Debug.WriteLine("Прерывание потока.");
-            mtl.Thrd.Abort();
-            mtl.Thrd.Join(); // ожидать прерывания потока 
+            Assert.Throws<PlatformNotSupportedException>(() => mtl.Thrd.Abort()); // Thread.Abort is not supported in .NET Core/5+
             Debug.WriteLine("Основной поток прерван.");
             
             /*
@@ -68,11 +66,10 @@ namespace CSTest._12_MultiThreading._01_Thread
             _04_AbortThreadReset mt1 = new _04_AbortThreadReset("Поток");
             Thread.Sleep(1000); // разрешить порожденному потоку начать свое выполнение 
             Debug.WriteLine("Прерывание потока.");
-            mt1.Thrd.Abort(); // это не остановит поток 
+            Assert.Throws<PlatformNotSupportedException>(() => mt1.Thrd.Abort()); // Thread.Abort is not supported in .NET Core/5+
             Thread.Sleep(1000); // разрешить порожденному потоку выполняться подольше 
             Debug.WriteLine("Прерывание потока.");
-            mt1.Thrd.Abort(100); // а это остановит поток 
-            mt1.Thrd.Join(); // ожидать прерывания потока 
+            Assert.Throws<PlatformNotSupportedException>(() => mt1.Thrd.Abort(100)); // Thread.Abort is not supported in .NET Core/5+
             Debug.WriteLine("Основной поток прерван.");
             
             /*
@@ -105,16 +102,16 @@ namespace CSTest._12_MultiThreading._01_Thread
         {
             Thread thread = new Thread(new ThreadStart(Setup.Function));
             thread.Name = "Поток";
+            thread.IsBackground = true; // the thread cannot be aborted, so do not block process exit
             thread.Start();
 
             // Даем время запуститься вторичному потоку и поработать.
             Thread.Sleep(2000);
 
             // Прервать поток. Генерируется исключение ThreadAbortException.
-            thread.Abort();
+            Assert.Throws<PlatformNotSupportedException>(() => thread.Abort());
 
             // Ждать завершения потока.
-            thread.Join();
 
             //Debug.ForegroundColor = ConsoleColor.White;
             Debug.WriteLine("\n" + new string('_', 80));

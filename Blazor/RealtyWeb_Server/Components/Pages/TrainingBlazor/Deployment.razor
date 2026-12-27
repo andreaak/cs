@@ -1,0 +1,49 @@
+﻿@*
+КОНСПЕКТ: Справка по развертыванию
+- dotnet publish -c Release создает папку для переноса на сервер.
+- IIS: роль IIS, .NET Hosting Bundle (ASP.NET Core Module, хостинг inprocess), пул «Без управляемого кода», WebSockets для SignalR, web.config.
+- nginx (Linux): Kestrel за обратным прокси; для SignalR обязательны заголовки Upgrade/Connection; UseForwardedHeaders; служба systemd.
+- WASM автономно — набор статических файлов; нужен возврат index.html для маршрутов SPA (URL Rewrite / try_files).
+*@
+@page "/trainingBlazor/deployment"
+
+<PageTitle>Развертывание</PageTitle>
+<h1>Гл. 17. Развертывание приложений</h1>
+
+<h4>Публикация</h4>
+<pre class="bg-light p-2">dotnet publish RealtyWeb_Server -c Release -o publish/server
+dotnet publish RealtyWeb_Client   -c Release -o publish/wasm</pre>
+
+<h4>IIS (Windows)</h4>
+<ol>
+    <li>Установить роль «Веб-сервер (IIS)» и <b>.NET Hosting Bundle</b> (ASP.NET Core Runtime + ASP.NET Core Module).</li>
+    <li>Создать сайт, указать физический путь <code>publish/server</code>; пул приложений — «Без управляемого кода».</li>
+    <li>Дать пулу права на чтение папки (и запись в <code>wwwroot/images</code> и файл БД).</li>
+    <li>Для WebSockets (SignalR) включить компонент «Протокол WebSocket».</li>
+</ol>
+
+<h4>nginx (Linux)</h4>
+<pre class="bg-light p-2">sudo apt install nginx
+# Kestrel слушает 5000, nginx — обратный прокси:
+server {
+    listen 80;
+    server_name example.com;
+    location / {
+        proxy_pass         http://localhost:5000;
+        proxy_http_version 1.1;
+        proxy_set_header   Upgrade $http_upgrade;     # нужно для SignalR / WebSocket
+        proxy_set_header   Connection "upgrade";
+        proxy_set_header   Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+    }
+}</pre>
+<p>Запуск как служба: unit-файл systemd с <code>ExecStart=/usr/bin/dotnet /var/www/realty/RealtyWeb_Server.dll</code>.</p>
+
+<h4>Автономное развертывание Blazor WebAssembly</h4>
+<p>
+    Результат публикации <code>publish/wasm/wwwroot</code> — статические файлы; их можно положить на любой веб-сервер (IIS, nginx, GitHub Pages).
+    Для маршрутов SPA нужна подмена на <code>index.html</code> (URL Rewrite в IIS, <code>try_files $uri /index.html;</code> в nginx).
+    Адрес API задается в <code>RealtyWeb_Client/wwwroot/appsettings.json</code> (<code>BaseAPIUrl</code>); сам Web API (<code>RealtyWeb_API</code>) разворачивается отдельно и разрешает запросы клиента политикой CORS.
+</p>

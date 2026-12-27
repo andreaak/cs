@@ -1,0 +1,36 @@
+<UserControl x:Class="WpfTest.Demos.EffectsVisualDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <GroupBox Header="Эффекты (BlurEffect, DropShadowEffect)" Padding="6" Margin="0,0,0,8">
+                <StackPanel>
+                    <Slider x:Name="radius" Minimum="0" Maximum="20" Value="4"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Padding="10" Margin="6">Blur
+                            <Button.Effect><BlurEffect Radius="{Binding ElementName=radius, Path=Value}"/></Button.Effect>
+                        </Button>
+                        <Border Width="100" Height="50" Background="LightSkyBlue" Margin="14">
+                            <Border.Effect><DropShadowEffect BlurRadius="{Binding ElementName=radius, Path=Value}" ShadowDepth="6" Color="Black" Opacity="0.6"/></Border.Effect>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">Тень</TextBlock>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="DrawingVisual + hit-testing (кликай по фигурам)" Padding="6" Margin="0,0,0,8">
+                <StackPanel>
+                    <Border x:Name="canvasHost" Height="140" Background="White" BorderBrush="Gray" BorderThickness="1" SnapsToDevicePixels="True"/>
+                    <TextBlock x:Name="hit" Margin="0,4,0,0"/>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="WriteableBitmap — пиксели из кода" Padding="6">
+                <StackPanel>
+                    <Image x:Name="bmp" Width="256" Height="128" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                    <Button Click="OnRegen" HorizontalAlignment="Left" Padding="6" Margin="0,4,0,0">Перегенерировать</Button>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

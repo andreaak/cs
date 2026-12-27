@@ -32,7 +32,7 @@ namespace HtmlParser.Language
                 .ToArray();
 
 
-            var list = temp.SelectMany(l => Parse(l.Trim()));
+            var list = SelectManyUntilError(temp, l => Parse(l.Trim()));
 
             list = _order ?
                 list.OrderBy(l => l.De) :
@@ -43,6 +43,7 @@ namespace HtmlParser.Language
                 foreach (var item in list)
                 {
                     item.Write(sw);
+                    sw.Flush();
                 }
             }
         }
@@ -116,7 +117,7 @@ namespace HtmlParser.Language
 
                     if (parameters.AddOtherTranslation && word.Ru.IsOther(ru) )
                     {
-                        word.Ru += $"(---): {word.Ru.AnotherTranslation(ru)}-!-";
+                        word.Ru += $" ## (---): {word.Ru.AnotherTranslation(ru)}-!-";
                     }
                     sounds.Add(factory3.GetSound());
                 }

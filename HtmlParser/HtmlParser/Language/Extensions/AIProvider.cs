@@ -14,7 +14,6 @@ namespace HtmlParser.Language
             gpt = new GPT();
         }
         
-        
         public string GetGptDescription(string de, WordType _type, Language lang, string verbClass = "")
         {
             switch (_type)
@@ -34,7 +33,7 @@ namespace HtmlParser.Language
                 case WordType.Pron:
                     return GetPronDescription(de, lang);
                 case WordType.Complex:
-                    return SetComplexDescription(de);
+                    return GetTranslationWithInfo(de);
                 default:
 
                     break;
@@ -47,19 +46,9 @@ namespace HtmlParser.Language
         {
             de = de.Replace("|", "");
 
-            try
-            {
-                string request = AIPrompt.CreateVerb(de, lang, verbClass);
+            string request = AIPrompt.CreateVerb(de, lang, verbClass);
 
-                var res = gpt.GetResponse(request);
-
-                return res;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                return null;
-            }
+            return gpt.GetResponse(request);
         }
 
         private string GetAdverbDescription(string de, Language lang)
@@ -97,42 +86,18 @@ namespace HtmlParser.Language
             return GetGPTDescription(de, part, "pron", lang);
         }
 
-        private string SetComplexDescription(string de)
-        {
-            return GetTranslationWithInfo(de);
-        }
-
         private string GetGPTDescription(string de, string part, string wordClass, Language lang)
         {
-            try
-            {
-                string request = AIPrompt.Create(de, lang, part);
-                var res = gpt.GetResponse(request);
+            string request = AIPrompt.Create(de, lang, part);
 
-                return res;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                return null;
-            }
-
+            return gpt.GetResponse(request);
         }
 
         public string GetTranslationWithInfo(string de)
         {
-            try
-            {
-                string request = $"перевод фразы {de} на русский с примерами, синонимами, антонимами";
-                var res = gpt.GetResponse(request);
+            string request = $"перевод фразы {de} на русский с примерами, синонимами, антонимами";
 
-                return res;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                return null;
-            }
+            return gpt.GetResponse(request);
         }
 
         public string GetTranslation(string phrase)
@@ -141,20 +106,24 @@ namespace HtmlParser.Language
             {
                 return "";
             }
-            try
-            {
-                string request =
-                    $"переведи с немецкого языка текст {phrase}. Выдай только перевод в одну строку без лишней информации";
+            string request =
+                $"переведи с немецкого языка текст {phrase}. Выдай только перевод в одну строку без лишней информации";
 
-                var res = gpt.GetResponse(request);
-                return res;
+            return gpt.GetResponse(request);
+        }
 
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                return null;
-            }
+        public string GetVerbPrepDescription(string verb, bool reflexive, string preposition)
+        {
+            string request = AIPrompt.CreateVerbPrepDescription(verb, reflexive, preposition);
+
+            return gpt.GetResponse(request);
+        }
+
+        public string GetVerbPrepExample(string verb, bool reflexive, string preposition)
+        {
+            string request = AIPrompt.CreateVerbPrepExample(verb, reflexive, preposition);
+
+            return gpt.GetResponse(request);
         }
 
         public string GetExample(string word, WordType wordType, string verbClass = "", Language lang = Language.Deutsch)

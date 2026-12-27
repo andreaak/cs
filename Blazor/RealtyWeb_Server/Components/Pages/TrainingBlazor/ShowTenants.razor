@@ -1,0 +1,53 @@
+@*
+КОНСПЕКТ: Вывод списка компонентами и обратные вызовы
+- Цикл @foreach создает по компоненту <_SeparateTenant row="row" /> на элемент: компонент — единица повторного использования.
+- Параметры компонента: [Parameter] свойства; передаются атрибутами: row="row".
+- Обратный вызов: дочерний сообщает родителю через EventCallback<T>; родитель подписывает метод: OnRegularCustomerSelection="@Метод".
+- RenderFragment-параметры StringFirst/StringSecond заполняются вложенными тегами <StringFirst>...</StringFirst>.
+*@
+@page "/trainingblazor/showTenants"
+
+<PageTitle>Наниматели</PageTitle>
+
+@* Листинг 2.6 + гл. 3: общие компоненты, параметры, обратный вызов *@
+<h2 class="text-primary">Наниматели</h2>
+<p>Всего постоянных клиентов: @SelectedRegularCustomerCount</p>
+<p>Последний выбранный наниматель: @LastTenant</p>
+<div class="row border bg-light">
+    @foreach (var row in tenants)
+    {
+        <_SeparateTenant row="row" OnRegularCustomerSelection="@RegularCustomerCountChange"
+                         OnClickedTenant="@ClickedTenant">
+            <StringFirst><b>1</b></StringFirst>
+            <StringSecond>2</StringSecond>
+        </_SeparateTenant>
+    }
+</div>
+
+@code {
+    List<Tenant> tenants = new List<Tenant>();
+    private int SelectedRegularCustomerCount { get; set; }
+    private string LastTenant { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        tenants.AddRange(Tenant.CreateSamples());
+    }
+
+    private void RegularCustomerCountChange(bool isSelected)
+    {
+        if (isSelected)
+        {
+            SelectedRegularCustomerCount++;
+        }
+        else
+        {
+            SelectedRegularCustomerCount--;
+        }
+    }
+
+    private void ClickedTenant(string tenant)
+    {
+        LastTenant = tenant;
+    }
+}

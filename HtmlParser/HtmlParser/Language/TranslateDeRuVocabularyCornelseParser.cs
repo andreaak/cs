@@ -102,7 +102,7 @@ namespace HtmlParser.Language
                     sounds.Add(factory3.GetSound());
                 }
 
-                sound = sounds.FirstOrDefault(string.IsNullOrEmpty);
+                sound = sounds.FirstOrDefault(s => !string.IsNullOrEmpty(s));
             }
 
             factory.UploadSound(sound);

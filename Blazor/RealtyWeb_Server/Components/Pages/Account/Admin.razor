@@ -1,0 +1,26 @@
+@*
+КОНСПЕКТ: Авторизация по ролям
+- @attribute [Authorize(Roles = "Administrator")] — страница доступна только роли; иначе <NotAuthorized> из Routes.razor.
+- AuthorizeView Roles="..." — фрагмент для роли; context.User.Claims, IsInRole — программная проверка.
+*@
+@page "/admin"
+@attribute [Authorize(Roles = "Administrator")]
+
+<PageTitle>Администратор</PageTitle>
+<h1>Гл. 15. Страница только для роли Administrator</h1>
+
+<AuthorizeView>
+    <p>Вы вошли как <b>@context.User.Identity?.Name</b>, роль Administrator: <b>@context.User.IsInRole("Administrator")</b>.</p>
+    <p>Claims:</p>
+    <ul>
+        @foreach (var c in context.User.Claims)
+        {
+            <li><code>@c.Type</code> = @c.Value</li>
+        }
+    </ul>
+</AuthorizeView>
+
+<AuthorizeView Roles="Administrator">
+    <Authorized>Этот блок виден только администраторам (AuthorizeView Roles).</Authorized>
+    <NotAuthorized>Нет роли Administrator.</NotAuthorized>
+</AuthorizeView>

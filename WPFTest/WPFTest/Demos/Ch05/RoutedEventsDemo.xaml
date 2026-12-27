@@ -1,0 +1,31 @@
+<UserControl x:Class="WpfTest.Demos.RoutedEventsDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,8,0">
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                Кликни по кнопке: событие сначала туннелируется вниз (Preview…), затем всплывает вверх (Click/MouseDown).
+                Включи "Handled", чтобы остановить маршрут на кнопке.
+            </TextBlock>
+            <Border x:Name="outer" Background="LightSteelBlue" Padding="20"
+                    PreviewMouseDown="OnEvent" MouseDown="OnEvent">
+                <Border x:Name="middle" Background="LightSkyBlue" Padding="20"
+                        PreviewMouseDown="OnEvent" MouseDown="OnEvent">
+                    <Button x:Name="button" Padding="10" PreviewMouseDown="OnEvent" MouseDown="OnEvent" Click="OnEvent">Кнопка</Button>
+                </Border>
+            </Border>
+            <CheckBox x:Name="handled" Margin="0,8">Handled = true на кнопке (PreviewMouseDown)</CheckBox>
+            <TextBlock Margin="0,8,0,0" Text="Клавиатура и мышь:" FontWeight="Bold"/>
+            <TextBox x:Name="input" PreviewKeyDown="OnKey" TextChanged="OnTextChanged" Margin="0,4"/>
+            <Border x:Name="pad" Height="70" Background="#FFEEEEEE" BorderBrush="Gray" BorderThickness="1"
+                    MouseMove="OnPadMove" MouseWheel="OnPadWheel" MouseLeftButtonDown="OnPadDown" MouseLeftButtonUp="OnPadUp">
+                <TextBlock x:Name="padText" Text="Двигай мышью, крути колесо, зажми кнопку (capture)" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+        </StackPanel>
+        <DockPanel Grid.Column="1">
+            <Button DockPanel.Dock="Bottom" Click="OnClear" Margin="0,4,0,0">Очистить журнал</Button>
+            <ListBox x:Name="log" FontFamily="Consolas"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

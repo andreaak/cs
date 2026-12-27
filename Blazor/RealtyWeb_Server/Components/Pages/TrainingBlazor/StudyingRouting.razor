@@ -1,0 +1,102 @@
+@*
+КОНСПЕКТ: Маршрутизация
+- @page "/путь" — маршрут; несколько @page на странице — несколько адресов; регистр не учитывается.
+- Параметры маршрута: "{имя}" + [Parameter] (имена совпадают без учета регистра); ограничения "{x:int}" (также bool, datetime, decimal, double, float, guid, long); необязательный параметр "{x?}" — тип с ? (int?).
+- Строка запроса (?a=1&b=2): ручной разбор через NavigationManager.Uri + HttpUtility.ParseQueryString, или автоматически [SupplyParameterFromQuery] (Name — если имя параметра в адресе другое, напр. "User-House").
+- NavigationManager: Uri, BaseUri, NavigateTo(url, forceLoad, replace), GetUriWithQueryParameter, ToBaseRelativePath, событие LocationChanged. forceLoad=true — полная перезагрузка страницы; replace=true — заменить запись истории.
+- NavLink вместо <a> подсвечивает активную ссылку. Неизвестный адрес обрабатывает StatusCode.razor.
+*@
+@* Гл. 6: на странице может быть несколько маршрутов; регистр не важен *@
+@page "/studyingRouting"
+@page "/trainingBlazor/studyingRouting/{first_parameter?}/{second_parameter:int?}"
+@inject NavigationManager _navigation
+
+<PageTitle>Маршрутизация</PageTitle>
+
+<h3>Учим маршрутизацию</h3>
+
+<h4>Параметр 1: @First_Parameter</h4>
+<h4>Параметр 2: @Second_Parameter</h4>
+
+<h3>Адрес: @GetAddress(City, Street, House)</h3>
+
+<h3>Параметры строки запроса:</h3>
+<h4>Парам. 1: @First_Param</h4>
+<h4>Парам. 2: @Second_Param</h4>
+
+<NavLink class="btn btn-primary" href="studyingRouting?First_Param=Realty&Second_Param=Blazor">Переход к запросу с параметрами</NavLink>
+<NavLink class="btn btn-outline-primary" href="studyingRouting?City=Москва&Street=Ленина&User-House=5">Адрес через [SupplyParameterFromQuery]</NavLink>
+<NavLink class="btn btn-outline-secondary" href="trainingBlazor/studyingRouting/abc/5">/abc/5</NavLink>
+<NavLink class="btn btn-outline-secondary" href="trainingBlazor/studyingRouting/abc">/abc</NavLink>
+<br />
+<button class="btn btn-success mt-2" @onclick="ExtractParams">Извлечь параметры</button>
+
+<h5 class="mt-3">NavigationManager</h5>
+<button class="btn btn-primary" @onclick="GoToQueryParam">Переход к запросу с параметрами</button>
+<button class="btn btn-primary" @onclick="NavigateToRelativeURL">Относительный URL</button>
+<button class="btn btn-primary" @onclick="NavigateToAbsoluteURL">Абсолютный URL</button>
+<button class="btn btn-primary" @onclick="NavigateWithForceLoad">Форсированная загрузка</button>
+<button class="btn btn-primary" @onclick="NavigateWithReplaceHistory">Заменить историю</button>
+<p class="mt-2">Несуществующий маршрут: <a href="no-such-page">/no-such-page</a> (обрабатывается StatusCode.razor)</p>
+
+@code {
+    [Parameter]
+    public string? First_Parameter { get; set; }
+
+    [Parameter]
+    public int? Second_Parameter { get; set; }
+
+    public string? First_Param { get; set; }
+    public string? Second_Param { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? City { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Street { get; set; }
+
+    [SupplyParameterFromQuery(Name = "User-House")]
+    public int? House { get; set; }
+
+    private string GetAddress(string? city, string? street, int? house)
+    {
+        string result = string.Empty;
+        if (!string.IsNullOrEmpty(city)) result += city + " ";
+        if (!string.IsNullOrEmpty(street)) result += street + " ";
+        if (house != null) result += house + " ";
+        return result.Trim();
+    }
+
+    private void ExtractParams()
+    {
+        var absoluteUri = new Uri(_navigation.Uri);
+        var queryParam = System.Web.HttpUtility.ParseQueryString(absoluteUri.Query);
+        First_Param = queryParam["First_Param"] ?? string.Empty;
+        Second_Param = queryParam["Second_Param"] ?? string.Empty;
+    }
+
+    private void GoToQueryParam()
+    {
+        _navigation.NavigateTo("studyingRouting?First_Param=Realty&Second_Param=Blazor");
+    }
+
+    private void NavigateToRelativeURL()
+    {
+        _navigation.NavigateTo("weather");
+    }
+
+    private void NavigateToAbsoluteURL()
+    {
+        _navigation.NavigateTo("https://learn.microsoft.com/ru-ru/aspnet/core");
+    }
+
+    private void NavigateWithForceLoad()
+    {
+        _navigation.NavigateTo("weather", true);
+    }
+
+    private void NavigateWithReplaceHistory()
+    {
+        _navigation.NavigateTo("weather", true, true);
+    }
+}

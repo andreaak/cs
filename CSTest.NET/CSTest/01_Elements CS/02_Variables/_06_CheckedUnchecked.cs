@@ -16,7 +16,7 @@ namespace CSTest._01_Elements_CS._02_Variables
             // Проверять переполнение.
             checked
             {
-                a++; // ОШИБКА System.OverflowException
+                Assert.Throws<OverflowException>(() => { checked { a++; } }); // lambda captures a
             }
 
             // 127 + 1 = -128
@@ -53,7 +53,7 @@ namespace CSTest._01_Elements_CS._02_Variables
                 a = 127
                 */
 
-                a++; // ОШИБКА System.OverflowException
+                Assert.Throws<OverflowException>(() => { checked { a++; } }); // lambda captures a
                 Debug.WriteLine("a = " + a);
             }
         }

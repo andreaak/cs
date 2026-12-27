@@ -1,0 +1,50 @@
+<UserControl x:Class="WpfTest.Demos.DocumentsDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+            <Button Click="OnPrint" Padding="6" Margin="0,0,6,0">Печать (PrintDialog)</Button>
+            <Button Click="OnSave" Padding="6" Margin="0,0,6,0">Сохранить XAML-документ</Button>
+            <Button Click="OnToXps" Padding="6">Сохранить как XPS</Button>
+        </StackPanel>
+        <TabControl>
+            <TabItem Header="FlowDocumentReader">
+                <FlowDocumentReader x:Name="reader">
+                    <FlowDocument x:Name="doc" ColumnWidth="260" TextAlignment="Justify" FontFamily="Georgia">
+                        <Paragraph FontSize="26" FontWeight="Bold" TextAlignment="Left">Потоковый документ</Paragraph>
+                        <Paragraph>FlowDocument сам размещает текст в колонках и страницах — измени размер окна или переключи режим просмотра (страница / две страницы / прокрутка) в панели ридера. Масштабирование и поиск уже встроены.</Paragraph>
+                        <Paragraph>Содержимое строится из блочных элементов: <Bold>Paragraph</Bold>, <Italic>List</Italic>, <Underline>Table</Underline>, <Span Foreground="Blue">Section</Span> и <Run FontWeight="Bold" Foreground="Red">BlockUIContainer</Run> с обычными элементами управления.</Paragraph>
+                        <List MarkerStyle="Decimal">
+                            <ListItem><Paragraph>Первый пункт</Paragraph></ListItem>
+                            <ListItem><Paragraph>Второй пункт</Paragraph></ListItem>
+                        </List>
+                        <Table CellSpacing="0" BorderBrush="Gray" BorderThickness="1">
+                            <Table.Columns><TableColumn Width="*"/><TableColumn Width="80"/></Table.Columns>
+                            <TableRowGroup>
+                                <TableRow Background="LightSteelBlue"><TableCell><Paragraph FontWeight="Bold">Товар</Paragraph></TableCell><TableCell><Paragraph FontWeight="Bold">Цена</Paragraph></TableCell></TableRow>
+                                <TableRow><TableCell><Paragraph>Книга</Paragraph></TableCell><TableCell><Paragraph>250</Paragraph></TableCell></TableRow>
+                                <TableRow><TableCell><Paragraph>Диск</Paragraph></TableCell><TableCell><Paragraph>120</Paragraph></TableCell></TableRow>
+                            </TableRowGroup>
+                        </Table>
+                        <BlockUIContainer><Button HorizontalAlignment="Left" Padding="8" Click="OnInnerClick">Кнопка внутри документа</Button></BlockUIContainer>
+                        <Paragraph>Длинный абзац для демонстрации колонок. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</Paragraph>
+                    </FlowDocument>
+                </FlowDocumentReader>
+            </TabItem>
+            <TabItem Header="RichTextBox (редактирование)">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                        <Button Command="EditingCommands.ToggleBold" CommandTarget="{Binding ElementName=rtb}" Width="30" FontWeight="Bold">B</Button>
+                        <Button Command="EditingCommands.ToggleItalic" CommandTarget="{Binding ElementName=rtb}" Width="30" FontStyle="Italic">I</Button>
+                        <Button Command="EditingCommands.ToggleBullets" CommandTarget="{Binding ElementName=rtb}" Padding="6,0">• список</Button>
+                        <Button Command="EditingCommands.IncreaseFontSize" CommandTarget="{Binding ElementName=rtb}" Padding="6,0">A+</Button>
+                    </StackPanel>
+                    <RichTextBox x:Name="rtb" SpellCheck.IsEnabled="True"><FlowDocument><Paragraph>Выдели текст и примени форматирование. Орфография проверяется.</Paragraph></FlowDocument></RichTextBox>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="FixedDocument / XPS">
+                <DocumentViewer x:Name="fixedViewer"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

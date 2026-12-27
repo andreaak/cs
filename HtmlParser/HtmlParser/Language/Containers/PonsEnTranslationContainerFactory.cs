@@ -44,7 +44,13 @@ namespace HtmlParser.Language.Containers
 
         protected override IEnumerable<PonsItem> Parse(IList<HtmlNode> nodes)
         {
-            return nodes.Select(i => EnPonsItem.ParseNode(i, _word)).Where(i => i != null && i.TranslationItems.Any(t => t.Values.Count != 0 || !string.IsNullOrEmpty(t.Sense))).ToArray();
+            var temp = nodes
+                .Select(i => EnPonsItem.ParseNode(i, _word))
+                .Where(i => i != null && i.TranslationItems.Any(t => t.Values.Count != 0 || !string.IsNullOrEmpty(t.Sense)))
+                .ToArray();
+
+
+            return temp;
         }
 
         protected override Substantiv GetSubstantivItem(string de)

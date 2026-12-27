@@ -1,0 +1,31 @@
+@*
+КОНСПЕКТ: Каскадные параметры: уровень 2
+- Принимает два именованных значения (string message, string money) разных типов.
+- Несколько каскадных значений одного типа различаются только Name; если тип не совпадает — параметр остается default.
+*@
+@* Листинг 5.2. Имена свойств могут отличаться от имен у родителя: сопоставление идет по типу или по Name *@
+<div class="boxGrandChild">
+    <h5 class="m-1">Внук</h5>
+    <h6>Строка: @MessageDifferentName</h6>
+    <h6>Число: @MoneyForGrandChild</h6>
+    <_GreatGrandChild></_GreatGrandChild>
+</div>
+
+<style>
+    .boxGrandChild {
+        background-color: wheat;
+        border: 5px solid green;
+        width: 360px;
+        margin-left: 50px;
+        margin-bottom: 10px;
+        padding: 5px;
+    }
+</style>
+
+@code {
+    [CascadingParameter(Name = "message")]
+    public string MessageDifferentName { get; set; } = null!;
+
+    [CascadingParameter(Name = "money")]
+    public string MoneyForGrandChild { get; set; } = null!;
+}

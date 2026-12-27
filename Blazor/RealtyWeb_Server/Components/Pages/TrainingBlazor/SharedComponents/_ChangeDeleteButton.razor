@@ -1,0 +1,16 @@
+@*
+КОНСПЕКТ: Простой общий компонент с параметром
+- Компонент = файл .razor; имя тега совпадает с именем файла: <_ChangeDeleteButton />.
+- [Parameter] bool IsSend — значение приходит атрибутом IsSend="row.IsSend"; изменение в родителе вызывает перерисовку и OnParametersSet.
+- Кнопки отображаются условно (@if).
+*@
+@if (IsSend)
+{
+    <button class="btn btn-danger">Удалить</button>
+    <button class="btn btn-success">Изменить</button>
+}
+
+@code {
+    [Parameter]
+    public bool IsSend { get; set; }
+}

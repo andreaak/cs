@@ -33,7 +33,7 @@ namespace HtmlParser.Language
                 .ToArray();
 
 
-            var list = temp.SelectMany(l => Parse(l.Trim()));
+            var list = SelectManyUntilError(temp, l => Parse(l.Trim()));
 
             list = _order ?
                 list.OrderBy(l => l.De) :

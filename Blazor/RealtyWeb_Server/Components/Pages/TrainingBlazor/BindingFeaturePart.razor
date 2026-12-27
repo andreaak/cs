@@ -1,0 +1,47 @@
+@*
+КОНСПЕКТ: Partial-класс компонента
+- Компонент .razor компилируется в класс; можно дописать его вторую часть в файле Имя.razor.cs с ключевым словом partial и тем же пространством имен и именем.
+- Разметка остается в .razor, логика — в .cs; члены могут быть private.
+- Плюсы: разделение разметки и логики, поддержка IDE; минус — два файла.
+*@
+@page "/trainingblazor/bindingfeaturePart"
+
+<PageTitle>Привязка свойств (partial)</PageTitle>
+
+@* Логика вынесена в частичный класс BindingFeaturePart.razor.cs (листинг 2.2 показывает тот же прием для FetchDataPart) *@
+<h2 class="text-success">Наниматель (partial-класс)</h2>
+<div class="row">
+    <div class="col-6 border p-3">
+        <h3 class="text-primary">Панель управления</h3><hr />
+        <div>Оповещать: <input type="checkbox" @bind-value="@tenant.IsSend" checked="@(tenant.IsSend ? "checked" : null)" /></div>
+        <div>
+            Комиссия: <input type="number" step="0.01" @bind-value="@tenant.Commission"
+                             @bind-value:event="oninput" style="width:100px;" />
+        </div>
+        <button class="btn btn-info btn-sm mt-2 mb-2" @onclick="()=> ButtonClicked(true)"
+                @ondblclick='()=> ButtonDoubleClicked("Кнопка нажата дважды.")'>
+            Нажми здесь
+        </button>
+        <div>
+            Телефоны:
+            <select style="width:120px;" @onchange="SelectedPhonesChanged">
+                <option value="">--Выберите элемент--</option>
+                @foreach (var phone in tenant.Phones)
+                {
+                    <option value="@phone.TypePhone">@phone.TypePhone</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="col-6 border p-3">
+        <h3 class="text-primary">Сводка</h3><hr />
+        Ф.И.О.: @tenant.Fio<br />
+        Комиссия: @tenant.Commission<br />
+        Выбран телефон: @selectedPhone<br />
+        @if (!string.IsNullOrEmpty(selectedPhone))
+        {
+            <p style="margin:0;">Номер: @tenant.Phones.FirstOrDefault(x => x.TypePhone.Equals(selectedPhone))?.NumberPhone</p>
+        }
+        <h4>@Status</h4>
+    </div>
+</div>

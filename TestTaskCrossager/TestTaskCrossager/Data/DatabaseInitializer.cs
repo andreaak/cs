@@ -6,7 +6,7 @@ namespace TestTaskCrossager.Data
 {
     public static class DatabaseInitializer
     {
-        public static async Task EnsureDatabaseCreatedAsync(this WebApplication app)
+        public static async Task MigrateDatabaseAsync(this WebApplication app)
         {
             await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
 
@@ -18,26 +18,18 @@ namespace TestTaskCrossager.Data
 
             try
             {
-                bool created = await context.Database.EnsureCreatedAsync();
+                // Creates the database if needed and applies the migrations that are not there yet.
+                await context.Database.MigrateAsync();
 
-                if (created)
-                {
-                    logger.LogInformation(
-                        "Database '{Database}' was created successfully.",
-                        context.Database.GetDbConnection().Database);
-                }
-                else
-                {
-                    logger.LogInformation(
-                        "Database '{Database}' already exists.",
-                        context.Database.GetDbConnection().Database);
-                }
+                logger.LogInformation(
+                    "Database '{Database}' is up to date.",
+                    context.Database.GetDbConnection().Database);
 
                 await SeedTablesAsync(context, logger);
             }
             catch (Exception exception)
             {
-                logger.LogCritical(exception, "Failed to create database.");
+                logger.LogCritical(exception, "Failed to migrate database.");
 
                 throw;
             }

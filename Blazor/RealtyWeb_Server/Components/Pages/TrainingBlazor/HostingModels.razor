@@ -1,0 +1,60 @@
+﻿@*
+КОНСПЕКТ: Модели хостинга и режимы рендеринга
+- Blazor Server: код на сервере, DOM-изменения — по SignalR. Blazor WebAssembly: код в браузере (WASM), серверных API нет, нужен Web API. Blazor Hybrid: MAUI.
+- Режимы: статический SSR, InteractiveServer, InteractiveWebAssembly, InteractiveAuto (сначала сервер, затем WASM).
+- RendererInfo.Name/IsInteractive и AssignedRenderMode показывают текущий режим; предварительный рендеринг (prerender) отдает HTML до установки соединения.
+- Структура: Program.cs, App.razor, Routes.razor, _Imports.razor, Layout/, Pages/, wwwroot/.
+*@
+@page "/trainingBlazor/hosting"
+
+<PageTitle>Модели хостинга</PageTitle>
+<h1>Гл. 1. Модели хостинга и рендеринг</h1>
+
+<div class="alert alert-secondary">
+    Как отрисован этот компонент прямо сейчас:
+    <ul class="mb-0">
+        <li>RendererInfo.Name: <b>@RendererInfo.Name</b></li>
+        <li>RendererInfo.IsInteractive: <b>@RendererInfo.IsInteractive</b></li>
+        <li>AssignedRenderMode: <b>@(AssignedRenderMode?.GetType().Name ?? "нет (статический SSR)")</b></li>
+        <li>Подключение к серверу: <b>@(RendererInfo.IsInteractive ? "SignalR-цепь открыта" : "нет")</b></li>
+    </ul>
+    <small>При первом (предварительном) рендеринге страница статическая, затем «оживает» — перезагрузите страницу и сравните.</small>
+</div>
+
+<h4>Модели хостинга</h4>
+<ul>
+    <li><b>Blazor Server</b> — компоненты выполняются на сервере, события и изменения DOM идут через SignalR.
+        Так работает главный проект этого решения (<code>RealtyWeb_Server</code>, режим <code>InteractiveServer</code>).</li>
+    <li><b>Blazor WebAssembly</b> — приложение целиком выполняется в браузере на WASM. Это отдельный проект
+        <code>RealtyWeb_Client</code> (см. <a href="trainingBlazor/wasm">гл. 16</a>).</li>
+    <li><b>Blazor Hybrid</b> — .NET MAUI, вне рамок веб-проекта.</li>
+</ul>
+
+<h4>Режимы рендеринга (.NET 8+)</h4>
+<table class="table table-sm">
+    <thead><tr><th>Режим</th><th>Где выполняется</th><th>Как включить</th></tr></thead>
+    <tbody>
+        <tr><td>Static SSR</td><td>Сервер, HTML без интерактивности</td><td>Без <code>@@rendermode</code> или <code>@@attribute [ExcludeFromInteractiveRouting]</code> (см. <a href="region/ssr/create">форму SSR</a>)</td></tr>
+        <tr><td>InteractiveServer</td><td>Сервер + SignalR</td><td><code>&lt;Routes @@rendermode="InteractiveServer" /&gt;</code> в App.razor</td></tr>
+        <tr><td>InteractiveWebAssembly</td><td>Браузер (WASM)</td><td><code>AddInteractiveWebAssemblyComponents()</code> + клиентский проект</td></tr>
+        <tr><td>InteractiveAuto</td><td>Сначала сервер, затем WASM</td><td>Оба варианта сразу</td></tr>
+    </tbody>
+</table>
+
+<h4>Структура проекта (Blazor Web App)</h4>
+<ul>
+    <li><code>Program.cs</code> — сервисы (<code>AddRazorComponents</code>, <code>AddInteractiveServerComponents</code>) и конвейер запросов (<code>MapRazorComponents&lt;App&gt;</code>).</li>
+    <li><code>Components/App.razor</code> — корневой HTML-документ; <code>Routes.razor</code> — маршрутизатор; <code>Layout/</code> — макет и меню; <code>Pages/</code> — маршрутизируемые компоненты.</li>
+    <li><code>_Imports.razor</code> — общие <code>@@using</code> для всех компонентов; <code>wwwroot/</code> — статические файлы.</li>
+</ul>
+
+<h4>Подключение Blazor к существующему проекту ASP.NET Core</h4>
+<pre class="bg-light p-2">builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+// ...
+app.UseAntiforgery();
+app.MapRazorComponents&lt;App&gt;().AddInteractiveServerRenderMode();</pre>
+<p>Плюс файлы <code>App.razor</code>, <code>Routes.razor</code>, <code>_Imports.razor</code> и скрипт <code>_framework/blazor.web.js</code> в App.razor.</p>
+
+<h4>Знакомство с компонентом</h4>
+<p>Компонент — файл <code>.razor</code>: разметка HTML + C#-код в блоке <code>@@code</code>. Ниже — минимальный компонент <code>_HelloComponent</code>:</p>
+<_HelloComponent Name="Blazor" />

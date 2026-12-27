@@ -1,0 +1,61 @@
+@*
+КОНСПЕКТ: Корневой компонент-хранилище состояния
+- <CascadingValue Value="this"> передает сам компонент всем потомкам; ChildContent — вложенное содержимое (Router).
+- Свойства Count/IsDisable в сеттере вызывают StateHasChanged и сохранение в localStorage.
+- OnAfterRenderAsync(firstRender): читает localStorage только после первой отрисовки (до этого JS недоступен).
+- Состояние хранится в памяти соединения и в браузере; при перезапуске приложения восстанавливается из localStorage.
+*@
+@inject ILocalStorageService LocalStorageService
+
+@* Гл. 9, «Использование каскадных параметров»: компонент оборачивает Router (листинг 9.1)
+   и передает самого себя всем потомкам как каскадное значение. Значение счетчика дополнительно хранится в localStorage. *@
+<CascadingValue Value="this">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    internal const string StateKeyName = "MyCounterValue";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private int _count;
+    public int Count
+    {
+        get => _count;
+        set
+        {
+            _count = value;
+            StateHasChanged();
+            SaveState();
+        }
+    }
+
+    private bool _IsDisable;
+    public bool IsDisable
+    {
+        get => _IsDisable;
+        set
+        {
+            _IsDisable = value;
+            StateHasChanged();
+        }
+    }
+
+    private void SaveState()
+    {
+        var data = _count;
+        LocalStorageService.SetStringAsync(StateKeyName, data.ToString());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var state = await LocalStorageService.GetStringAsync(StateKeyName);
+        if (state != null)
+        {
+            _count = Convert.ToInt32(state);
+            StateHasChanged();
+        }
+    }
+}

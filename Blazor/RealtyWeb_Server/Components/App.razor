@@ -1,0 +1,53 @@
+﻿@*
+КОНСПЕКТ: Корневой компонент приложения (HTML-документ)
+- Содержит <html>, <head>, <body>; <HeadOutlet /> — вывод <PageTitle>/<HeadContent> страниц; <Routes /> — маршрутизация и страницы.
+- @rendermode задает режим рендеринга всего поддерева: InteractiveServer, InteractiveWebAssembly, InteractiveAuto; без директивы — статический SSR.
+- RenderModeForPage: HttpContext.AcceptsInteractiveRouting() отключает интерактивность для страниц с [ExcludeFromInteractiveRouting] (формы SSR).
+- Подключения: CSS (Bootstrap, Bootstrap Icons, Notyf, стили RCL _content/...), RadzenTheme, скрипты jQuery/Bootstrap/Notyf/SweetAlert2/operation.js и _framework/blazor.web.js (клиент SignalR).
+- HttpContext доступен как [CascadingParameter] только при серверном рендеринге.
+*@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["RealtyWeb_Server.styles.css"]" />
+    @* Bootstrap Icons: значки для меню и модальных окон (гл. 11) *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    @* Notyf: стилизованные уведомления (гл. 7) *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    @* Статические ресурсы библиотеки компонентов Razor (гл. 10) *@
+    <link href="_content/InputboxComponents/styles.css" rel="stylesheet" />
+    @* Тема Radzen (гл. 13) *@
+    <RadzenTheme Theme="material" @rendermode="InteractiveServer" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet />
+</head>
+
+<body>
+    @* Весь сайт интерактивный на сервере. Страницы с [ExcludeFromInteractiveRouting] работают как статический SSR (гл. 11). *@
+    <Routes @rendermode="RenderModeForPage" />
+    <ReconnectModal />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/operation.js"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private IComponentRenderMode? RenderModeForPage =>
+        HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;
+}

@@ -1,0 +1,38 @@
+@*
+КОНСПЕКТ: Защищенная страница
+- @attribute [Authorize] — только для аутентифицированных; без входа показывается <NotAuthorized> из App.razor.
+- [CascadingParameter] Task<AuthenticationState>? AuthState — программная проверка: (await AuthState).User.Identity?.IsAuthenticated.
+- Требует AddCascadingAuthenticationState() в Program.cs.
+*@
+@page "/counter"
+@attribute [Authorize]
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @currentCount</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<p class="text-muted mt-2">Страница доступна только вошедшим пользователям. Если пользователь аутентифицирован, счетчик растет, иначе уменьшается.</p>
+
+@code {
+    private int currentCount = 0;
+
+    // Программный доступ к состоянию аутентификации через каскадный параметр
+    [CascadingParameter]
+    public Task<AuthenticationState>? AuthState { get; set; }
+
+    private async Task IncrementCount()
+    {
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated ?? false)
+                currentCount++;
+            else
+                currentCount--;
+        }
+    }
+}

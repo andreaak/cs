@@ -1,0 +1,26 @@
+@*
+КОНСПЕКТ: Использование шаблонного компонента
+- Тип TItem выводится из Data="@tenants" (Tenant); для другого списка — тот же компонент с другим типом (Phone).
+- @context — элемент текущей строки (типизирован); имя можно переопределить атрибутом Context="phone".
+- Шаблон строки — содержимое между тегами <_DataList>...</_DataList> (RenderFragment<TItem>).
+*@
+@page "/trainingBlazor/listTenants"
+
+<PageTitle>Список</PageTitle>
+
+<h3>Список нанимателей</h3>
+<_DataList Data="@tenants">
+    @context.Fio, @context.Dr.ToString("dd.MM.yyyy"), Договор:
+    @context.DateContract.ToString("dd.MM.yyyy"), Комиссия:
+    @context.Commission.ToString("#.00") руб.
+</_DataList>
+
+<h4>Тот же компонент для другого типа (TItem = Phone), с явным именем контекста</h4>
+<_DataList Data="@phones" Context="phone">
+    @phone.TypePhone: @phone.NumberPhone
+</_DataList>
+
+@code {
+    private List<Tenant> tenants = Tenant.CreateSamples();
+    private IEnumerable<Phone> phones = Tenant.CreateSamples().SelectMany(t => t.Phones);
+}

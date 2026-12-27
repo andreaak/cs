@@ -59,7 +59,7 @@ namespace TestTaskCrossager
 
             var app = builder.Build();
 
-            await app.EnsureDatabaseCreatedAsync();
+            await app.MigrateDatabaseAsync();
 
             if (app.Environment.IsDevelopment())
             {

@@ -1,0 +1,75 @@
+@*
+КОНСПЕКТ: Дочерний компонент для RenderFragment
+- [Parameter] RenderFragment? ChildContent — содержимое между тегами компонента; выводится @ChildContent; проверка != null позволяет показать «запасной» текст.
+- Несколько фрагментов: свойства с произвольными именами (First_ChildContent, Another_ChildContent), родитель задает их вложенными тегами.
+- Public-метод ShowMsg вызывается родителем через @ref; поле msgText меняется — компонент нужно перерисовать (StateHasChanged — если вызов не из обработчика события).
+- @inject IJSRuntime _JS — вызов JavaScript из компонента.
+*@
+@inject IJSRuntime _JS
+
+@* Листинги 4.2 и далее: RenderFragment, обратный вызов EventCallback, методы для @ref *@
+<style>
+    .boxChild {
+        background-color: aqua;
+        border: 5px solid green;
+        width: 210px;
+        margin-left: 30px;
+        margin-bottom: 10px;
+        padding: 5px;
+    }
+</style>
+
+<div class="box" style="width:300px;">
+    <h3 style="padding:5px;">Дочерний компонент</h3>
+    <div class="boxChild">
+        @if (First_ChildContent != null)
+        {
+            <h4>@First_ChildContent</h4>
+        }
+        else
+        {
+            @if (ChildContent != null)
+            {
+                <h4>@ChildContent</h4>
+            }
+            else
+            {
+                <h4>Привет из пустого фрагмента для отрисовки</h4>
+            }
+        }
+    </div>
+    <div class="boxChild">
+        <h4>@Another_ChildContent</h4>
+    </div>
+    <button class="btn btn-danger m-1" @onclick="OnButtonPress">Нажми кнопку</button>
+    @if (!string.IsNullOrEmpty(msgText))
+    {
+        <div class="alert alert-warning m-1">@msgText</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? First_ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? Another_ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback OnButtonPress { get; set; }
+
+    public string msgText { get; set; } = string.Empty;
+
+    public void ShowMsg()
+    {
+        msgText = "Сообщение из дочернего компонента";
+    }
+
+    public async Task ShowNotyfSuccess()
+    {
+        await _JS.NotyfSuccess("Операция выполнена успешно!");
+    }
+}

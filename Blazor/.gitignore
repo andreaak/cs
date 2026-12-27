@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.db
+*.db-shm
+*.db-wal
+BlazorLearning/wwwroot/images/houses/*
+!BlazorLearning/wwwroot/images/houses/.gitkeep
+.env

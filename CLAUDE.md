@@ -22,6 +22,7 @@ Most projects are legacy .NET Framework (csproj in the old non-SDK style, with e
 `Program.Main` has no CLI arguments. It reads `list.txt` from the working directory, which is normally `bin/Debug`.
 - The **first line** is a command line, parsed by `ParametersProvider.Parse`. It is the action name (for example `deru`, `dwds`, `dicleo`, `gpt_desc`, `gpt_audio`, `enru`) followed by flags such as `ord`/`noord`, word types (`verb`, `subst`, `adj`, `adv`, `präp`, `konj`, `pron`, `all`, `complex`) and language flags. Word types combine as a `WordType` flags enum.
 - The **remaining lines** are the input words, passed to `ILanguageParser.Parse(IList<string>)`.
+- `gpt_desc verb de prep` (`GetDeRuAIDescParser` with the `prep` flag) takes tab-separated lines `verb<TAB>[sich]<TAB>preposition` and writes a GPT description card of that verb with that preposition (`AIPrompt.CreateVerbPrepDescription`). `example verb prep` (`GetDeRuExampleParser`) does the same for examples (`CreateVerbPrepExample`).
 - Output goes to files in the working directory (`out.txt`, `notFound.txt` and similar).
 - The `switch (parameters.Action)` in `Program.GetParser` is the registry of actions. A new action means a new parser class plus a `case` there.
 

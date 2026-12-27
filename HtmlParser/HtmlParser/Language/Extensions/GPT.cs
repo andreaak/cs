@@ -134,36 +134,25 @@ namespace HtmlParser.Language.Extensions
 
         public string GetResponse(string request)
         {
-            try
-            {
-                var client = new ChatClient(modelName, key);
+            // Errors are not caught here: the parser has to stop instead of writing empty results.
+            var client = new ChatClient(modelName, key);
 
-                var response = client.CompleteChat(request);
+            var response = client.CompleteChat(request);
 
+            var text = response.Value.Content.FirstOrDefault()?.Text
+                .Replace("Пример:", "")
+                .Replace("Перевод:", "")
+                .Replace("**Русский:**", "")
+                .Replace("**Deutsch:**", "")
+                .Replace("\"", "")
+                .Replace("\r\n", " - ")
+                .Replace("\r", " - ")
+                .Replace("\n", " - ")
+                .Replace("  ", " ")
+                .Replace("  ", " ")
+                .Trim();
 
-                var text = response.Value.Content.FirstOrDefault()?.Text
-                    .Replace("Пример:", "")
-                    .Replace("Перевод:", "")
-                    .Replace("**Русский:**", "")
-                    .Replace("**Deutsch:**", "")
-                    .Replace("\"", "")
-                    .Replace("\r\n", " - ")
-                    .Replace("\r", " - ")
-                    .Replace("\n", " - ")
-                    .Replace("  ", " ")
-                    .Replace("  ", " ")
-                    .Trim();
-
-                return text;
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine(e);
-                
-            }
-
-            return "";
-
+            return text;
         }
 
 

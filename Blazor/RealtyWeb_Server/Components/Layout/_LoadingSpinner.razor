@@ -1,0 +1,20 @@
+@*
+КОНСПЕКТ: Общий компонент «загрузка»
+- Индикатор показывается, пока флаг IsLoading == true; данные грузятся асинхронно (OnInitializedAsync/OnAfterRenderAsync).
+- [Parameter] Text — настраиваемая подпись; CSS Bootstrap spinner-border.
+*@
+@* Анимация загрузки компонента (гл. 11, «Настройка анимации загрузки компонента»). *@
+<div class="text-center my-4">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Загрузка...</span>
+    </div>
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <div class="mt-2 text-muted">@Text</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Text { get; set; } = "Загрузка...";
+}

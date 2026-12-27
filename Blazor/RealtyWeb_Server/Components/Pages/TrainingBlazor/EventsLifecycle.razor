@@ -1,0 +1,119 @@
+@*
+КОНСПЕКТ: Жизненный цикл компонента
+- Порядок: SetParametersAsync → OnInitialized[Async] (один раз) → OnParametersSet[Async] (при каждой смене параметров) → ShouldRender → [отрисовка] → OnAfterRender[Async](firstRender) → Dispose.
+- OnInitializedAsync/OnParametersSetAsync: загрузка данных; пока Task не завершен, компонент рисуется в промежуточном состоянии.
+- OnAfterRender(bool firstRender): доступ к DOM/JS; не вызывать StateHasChanged без условия — бесконечный цикл.
+- StateHasChanged() — запросить перерисовку; из чужого потока/таймера: InvokeAsync(StateHasChanged).
+- ShouldRender() возвращает false — отменяет перерисовку (оптимизация).
+- Предварительный рендеринг в режиме Interactive: OnInitialized вызывается дважды (сервер, затем интерактив).
+*@
+@page "/trainingBlazor/eventsLifecycle"
+
+<PageTitle>Жизненный цикл</PageTitle>
+
+<h3>Cобытия жизненного цикла</h3>
+<p class="text-muted">
+    Порядок вызовов: OnInitialized → OnInitializedAsync → OnParametersSet → OnParametersSetAsync → ShouldRender → OnAfterRender → OnAfterRenderAsync.
+    Журнал выводится ниже, а дублируется в консоль сервера. При предварительном рендеринге часть записей появляется дважды.
+</p>
+
+<button class="btn btn-primary" @onclick="IncreaseCounter">Обновить счетчик</button>
+<button class="btn btn-secondary" @onclick="StartTimer">Запуск таймера</button>
+<h5>Подсчет: @Counting</h5>
+
+<hr />
+@foreach (var item in LogEvents)
+{
+    <h6>@item</h6>
+    <hr />
+}
+
+<br />
+<div class="border bg-light mt-2 ms-4">
+    <_LifecycleNested CountValue="Counter"></_LifecycleNested>
+</div>
+
+@code {
+    List<string> LogEvents = new List<string>();
+
+    public int Counter { get; set; }
+
+    private void IncreaseCounter()
+    {
+        Counter++;
+    }
+
+    protected override void OnInitialized()
+    {
+        LogEvents.Add("OnInitialized вызван");
+        Console.WriteLine("OnInitialized вызван");
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        LogEvents.Add("OnInitializedAsync вызван");
+        Console.WriteLine("OnInitializedAsync вызван");
+        await Task.Delay(3000);
+    }
+
+    protected override void OnParametersSet()
+    {
+        LogEvents.Add("OnParametersSet вызван");
+        Console.WriteLine("OnParametersSet вызван");
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        LogEvents.Add("OnParametersSetAsync вызван");
+        Console.WriteLine("OnParametersSetAsync вызван");
+        await Task.Delay(3000);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Параметр firstRender равен true только после первой отрисовки компонента
+        if (firstRender)
+        {
+            Counter = 11;
+        }
+        else
+        {
+            Counter = 99;
+        }
+        LogEvents.Add("OnAfterRender вызван");
+        Console.WriteLine("OnAfterRender вызван");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        LogEvents.Add("OnAfterRenderAsync вызван");
+        Console.WriteLine("OnAfterRenderAsync вызван");
+        await Task.CompletedTask;
+    }
+
+    // ShouldRender: если вернуть false, перерисовка не произойдет (в книге метод сначала возвращает false, затем true)
+    protected override bool ShouldRender()
+    {
+        LogEvents.Add("ShouldRender вызван");
+        Console.WriteLine("ShouldRender вызван: возвращено true.");
+        return true;
+    }
+
+    // StateHasChanged: таймер работает вне контекста Blazor, поэтому интерфейс нужно обновлять через InvokeAsync
+    private int Counting { get; set; } = 0;
+
+    private void StartTimer()
+    {
+        var timer = new System.Threading.Timer(IntervalCallBack, null, 1000, 1000);
+    }
+
+    private void IntervalCallBack(object? state)
+    {
+        if (Counting < 7)
+        {
+            Counting++;
+            Console.WriteLine("Counting " + Counting);
+            InvokeAsync(StateHasChanged);
+        }
+    }
+}

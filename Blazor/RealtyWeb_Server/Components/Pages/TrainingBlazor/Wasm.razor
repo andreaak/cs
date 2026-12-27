@@ -1,0 +1,52 @@
+﻿@*
+КОНСПЕКТ: Страница-справка по Blazor WebAssembly
+- Клиент WASM выполняется в браузере и не может обращаться к БД напрямую: нужен Web API (RealtyWeb_API) с CORS.
+- Три проекта: API, клиент (RealtyWeb_Client), хост ASP.NET Core для клиента (Realty_HostApp).
+- Кнопка проверяет доступность API обычным HttpClient с сервера.
+*@
+@page "/trainingBlazor/wasm"
+@inject NavigationManager Nav
+
+<PageTitle>Blazor WebAssembly</PageTitle>
+<h1>Гл. 16. Blazor WebAssembly</h1>
+
+<p>
+    Клиент <code>RealtyWeb_Client</code> выполняется целиком в браузере и не может обращаться к базе данных напрямую,
+    поэтому данные о новостройках он получает через Web API <code>RealtyWeb_API</code> (контроллер <code>NewbuildingController</code>,
+    маршрут <code>api/newbuilding</code>, CORS и Swagger UI). API работает с той же базой SQL Server (таблица Newbuildings).
+</p>
+
+<h5>Запуск (три проекта)</h5>
+<pre class="bg-light p-2">docker compose up -d                                          # SQL Server
+dotnet run --project RealtyWeb_API --launch-profile https      # https://localhost:7220/swagger
+dotnet run --project RealtyWeb_Client --launch-profile https   # https://localhost:7200
+dotnet run --project Realty_HostApp --launch-profile https     # https://localhost:7175 — тот же клиент, размещенный на ASP.NET Core</pre>
+
+<h5>Что демонстрирует клиентский проект</h5>
+<ul>
+    <li>CRUD по новостройкам: <code>newbuildingList</code>, <code>addnewbuilding</code>, <code>editnewbuilding/{Id}</code>, <code>deletenewbuilding/{Id}</code>;</li>
+    <li><code>IHttpClientFactory</code>: именованные и типизированные клиенты (<code>multipleHttpClients</code>);</li>
+    <li>защищенные страницы: <code>SpecialAuthenticationStateProvider</code>, токен в localStorage, <code>[Authorize]</code>, <code>AuthorizeRouteView</code>;</li>
+    <li>размещение клиента на сервере ASP.NET Core: проект <code>Realty_HostApp</code> (<code>UseBlazorFrameworkFiles</code>, <code>MapFallbackToFile</code>).</li>
+</ul>
+
+<h5>Проверка API с этого сайта</h5>
+<button class="btn btn-primary" @onclick="Load">GET api/newbuilding (RealtyWeb_API)</button>
+<pre class="border p-2 mt-2">@Json</pre>
+
+@code {
+    private string Json = "";
+
+    private async Task Load()
+    {
+        try
+        {
+            using var http = new HttpClient();
+            Json = await http.GetStringAsync("http://localhost:5099/api/newbuilding");
+        }
+        catch (Exception ex)
+        {
+            Json = "Не удалось обратиться к API: " + ex.Message + "\nЗапустите RealtyWeb_API.";
+        }
+    }
+}

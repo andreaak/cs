@@ -1,0 +1,95 @@
+@*
+КОНСПЕКТ: Виртуализация списков (Virtualize)
+- Virtualize рисует в DOM только видимые элементы и заменяет остальные пустыми блоками (spacer) — быстрые большие списки.
+- Items="список" — все данные в памяти; ItemSize — высота элемента (по умолчанию 50 px); Context — имя переменной элемента.
+- ItemsProvider — делегат ValueTask<ItemsProviderResult<T>>(ItemsProviderRequest): запрашивает только нужный диапазон (StartIndex, Count) и общее число записей (TotalItemCount) — подходит для БД.
+- <ItemContent> — шаблон элемента; <Placeholder> — заглушка на время загрузки порции.
+*@
+@page "/rayons"
+
+<PageTitle>Районы</PageTitle>
+<h3>Гл. 10. Районы: компонент Virtualize</h3>
+
+<div class="btn-group mb-3">
+    <button class="btn @(Mode == 0 ? "btn-primary" : "btn-outline-primary")" @onclick="() => Mode = 0">Без виртуализации (foreach)</button>
+    <button class="btn @(Mode == 1 ? "btn-primary" : "btn-outline-primary")" @onclick="() => Mode = 1">Virtualize Items</button>
+    <button class="btn @(Mode == 2 ? "btn-primary" : "btn-outline-primary")" @onclick="() => Mode = 2">Virtualize ItemsProvider</button>
+</div>
+
+@if (_rayons == null)
+{
+    <p>Загрузка районов, подождите...</p>
+}
+else
+{
+    <div style="height: 450px; overflow-y: auto;">
+        <table class="table">
+            <thead>
+                <tr><th>Id</th><th>Наименование</th><th>Площадь</th></tr>
+            </thead>
+            <tbody>
+                @if (Mode == 0)
+                {
+                    foreach (var row in _rayons.Take(2000))
+                    {
+                        <tr><td>@row.Id</td><td>@row.Nm</td><td>@row.Square</td></tr>
+                    }
+                }
+                else if (Mode == 1)
+                {
+                    <Virtualize Items="_rayons" Context="row" ItemSize="41">
+                        <tr><td>@row.Id</td><td>@row.Nm</td><td>@row.Square</td></tr>
+                    </Virtualize>
+                }
+                else
+                {
+                    <Virtualize Context="row" ItemsProvider="LoadRayons" ItemSize="41">
+                        <ItemContent>
+                            <tr><td>@row.Id</td><td>@row.Nm</td><td>@row.Square</td></tr>
+                        </ItemContent>
+                        <Placeholder>
+                            <tr><td colspan="3">Загрузка районов, подождите...</td></tr>
+                        </Placeholder>
+                    </Virtualize>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted">
+        Откройте инструменты разработчика (Elements): в режимах Virtualize в DOM присутствуют только видимые строки.
+        Запросов к провайдеру: <b>@ProviderCalls</b>
+    </p>
+}
+
+@code {
+    public class Rayon
+    {
+        public Guid Id { get; set; }
+        public string? Nm { get; set; }
+        public int Square { get; set; }
+    }
+
+    private List<Rayon>? _rayons;
+    private int Mode = 1;
+    private int ProviderCalls;
+
+    private async Task<List<Rayon>> MakeTenThousandRayons()
+    {
+        var list = new List<Rayon>();
+        for (int i = 0; i < 10000; i++)
+            list.Add(new Rayon { Id = Guid.NewGuid(), Nm = $"Rayon {i}", Square = i * 100 });
+        await Task.Delay(100);
+        return list;
+    }
+
+    protected override async Task OnInitializedAsync() => _rayons = await MakeTenThousandRayons();
+
+    // Данные запрашиваются порциями: только те, что нужны для видимой области
+    private ValueTask<ItemsProviderResult<Rayon>> LoadRayons(ItemsProviderRequest request)
+    {
+        ProviderCalls++;
+        var total = _rayons!.Count;
+        var items = _rayons.Skip(request.StartIndex).Take(Math.Min(request.Count, total - request.StartIndex));
+        return ValueTask.FromResult(new ItemsProviderResult<Rayon>(items, total));
+    }
+}

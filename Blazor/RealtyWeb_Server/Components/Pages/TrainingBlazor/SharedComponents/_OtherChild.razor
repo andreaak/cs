@@ -1,0 +1,21 @@
+@*
+КОНСПЕКТ: Атрибуты и сплаттинг
+- Передача отдельных атрибутов можно описать параметрами (placeholder, maxlength), но удобнее собрать все «лишние» в словарь.
+- [Parameter(CaptureUnmatchedValues = true)] Dictionary<string, object> — получает все атрибуты, для которых нет параметров (class, placeholder, disabled...).
+- @attributes="словарь" — применяет словарь как набор атрибутов к элементу (сплаттинг).
+- Атрибут, заданный на элементе после @attributes, переопределяет значение из словаря (важен порядок).
+*@
+@* Гл. 4–5: управление атрибутами, сплаттинг (@attributes) и CaptureUnmatchedValues *@
+<div>
+    <h4 class="text-primary pt-3">Другой дочерний компонент</h4>
+    <form>
+        <input @attributes="CustomAttributes" placeholder="Дочерний заполнитель" />
+        <button class="btn btn-success">Отправить</button>
+    </form>
+</div>
+
+@code {
+    // Все нераспознанные атрибуты (placeholder, maxlength, pattern, disabled...) попадают в словарь
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> CustomAttributes { get; set; } = new Dictionary<string, object>();
+}

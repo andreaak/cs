@@ -10,6 +10,7 @@ namespace CSTest._12_MultiThreading._01_Thread._0_Setup
         {
             Thrd = new Thread(this.Run);
             Thrd.Name = name;
+            Thrd.IsBackground = true; // Abort() is unsupported on .NET Core, keep the process able to exit
             Thrd.Start();
         }
 
@@ -37,6 +38,7 @@ namespace CSTest._12_MultiThreading._01_Thread._0_Setup
         {
             Thrd = new Thread(this.Run);
             Thrd.Name = name;
+            Thrd.IsBackground = true; // Abort() is unsupported on .NET Core, keep the process able to exit
             Thrd.Start();
         }
 
@@ -71,6 +73,7 @@ namespace CSTest._12_MultiThreading._01_Thread._0_Setup
         {
             Thrd = new Thread(this.Run);
             Thrd.Name = name;
+            Thrd.IsBackground = true; // Abort() is unsupported on .NET Core, keep the process able to exit
             Thrd.Start();
         }
 

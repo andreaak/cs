@@ -1,0 +1,27 @@
+# MS SQL Server для учебного решения Realty (гл. 14 книги).
+# Отдельный контейнер на порту 14330, чтобы не конфликтовать с другими SQL Server на машине.
+#   docker compose up -d
+#   docker compose down        # остановить (данные сохраняются в томе realty-mssql-data)
+#   docker compose down -v     # остановить и удалить данные
+services:
+  realty-mssql:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: realty-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      # Учебный пароль для локальной разработки. Для реального окружения задайте свой через .env
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Realty_Passw0rd!}"
+    ports:
+      - "14330:1433"
+    volumes:
+      - realty-mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  realty-mssql-data:

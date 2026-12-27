@@ -1,0 +1,62 @@
+@*
+КОНСПЕКТ: Вход (cookie-аутентификация, гл. 15)
+- AuthorizeView: <Authorized> — выход; <NotAuthorized> — форма входа.
+- @bind связывает поля с переменными; проверка логина/пароля (учебная: admin/123).
+- Вход — через изолированный JS-модуль auth.js (import) и HTTP POST к api/auth/signin, а не через SignalR (cookie можно установить только в HTTP-ответе).
+- Ошибка — уведомление NotyfError (метод расширения IJSRuntime).
+*@
+@page "/login"
+@inject IJSRuntime _JSRuntime
+
+<PageTitle>Вход</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <b>Выйти из системы?</b><br />
+        <div class="col-md-6">
+            <div class="form-group my-3">
+                <button class="btn btn-primary" @onclick="btnLogout_Click">Выход</button>
+            </div>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <b>Аутентификация в системе</b><br />
+        <div class="col-md-6">
+            <div class="form-group my-3">
+                <input class="form-control" type="text" placeholder="Имя пользователя" @bind="@Username" />
+            </div>
+            <div class="form-group my-2">
+                <input class="form-control" type="password" placeholder="Пароль" @bind="@Password" />
+            </div>
+            <div class="form-group my-2">
+                <button class="btn btn-primary" @onclick="btnLogin_Click">Вход</button>
+            </div>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    string Username = "admin";
+    string Password = "123";
+
+    private async Task btnLogin_Click()
+    {
+        // В реальном проекте проверка идет по таблице пользователей в БД
+        bool IsExistsUser = Username.ToLower().Equals("admin") && Password.Equals("123");
+        if (IsExistsUser)
+        {
+            var authModule = await _JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/auth.js");
+            await authModule.InvokeVoidAsync("SignIn", Username, "Administrator", "./");
+        }
+        else
+        {
+            await _JSRuntime.NotyfError("Пользователь не существует или доступ запрещен!");
+        }
+    }
+
+    private async Task btnLogout_Click()
+    {
+        var authModule = await _JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/auth.js");
+        await authModule.InvokeVoidAsync("SignOut", "./");
+    }
+}

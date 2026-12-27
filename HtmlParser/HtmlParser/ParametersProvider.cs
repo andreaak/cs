@@ -80,6 +80,10 @@ namespace HtmlParser
                     case "wbdesc":
                         parameters.AddWBDescription = true;
                         break;
+                    case "quantity":
+                        parameters.AddQuantity = true;
+                        break;
+
                 }
             }
             

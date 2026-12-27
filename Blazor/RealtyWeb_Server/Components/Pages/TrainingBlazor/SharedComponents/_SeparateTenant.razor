@@ -1,0 +1,55 @@
+@*
+КОНСПЕКТ: Дочерний компонент: параметры, события, RenderFragment
+- [Parameter] Tenant row — данные от родителя.
+- EventCallback<bool> OnRegularCustomerSelection и EventCallback<string> OnClickedTenant: await Callback.InvokeAsync(значение) вызывает метод родителя; тип EventCallback<T> передает аргумент, EventCallback — без аргумента.
+- @onchange="Метод(ChangeEventArgs e)" — обработчик флажка; @onclick с лямбдой передает данные строки.
+- [Parameter] RenderFragment? StringFirst/StringSecond — родитель передает кусок разметки; выводится @StringFirst.
+- Вложенный компонент: <_ChangeDeleteButton IsSend="row.IsSend">.
+*@
+<div class="col-5 border p-3 bg-light me-2 mt-2 mb-2" @onclick="() => LastClickedTenant(row.Fio)">
+    <h4 class="text-secondary">Наниматель - @row.Id</h4>
+    Ф.И.О.: @row.Fio<br />
+    <div>
+        Оповещать: <input type="checkbox" @bind-value="@row.IsSend" checked="@(row.IsSend ? "checked" : null)" />
+    </div>
+    <div>
+        <input type="checkbox" @onchange="RegularCustomerUpdated" /> Постоянный клиент<br /><br />
+    </div>
+    @if (row.IsSend)
+    {
+        @foreach (var item in row.Phones)
+        {
+            <p>@item.TypePhone - @item.NumberPhone</p>
+        }
+    }
+    <p>Отрисовка из родителя - #@StringFirst #@StringSecond</p>
+    <_ChangeDeleteButton IsSend="row.IsSend"></_ChangeDeleteButton>
+</div>
+
+@code {
+    [Parameter]
+    public Tenant row { get; set; } = null!;
+
+    // Обратный вызов с аргументом (EventCallback<bool>)
+    [Parameter]
+    public EventCallback<bool> OnRegularCustomerSelection { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnClickedTenant { get; set; }
+
+    [Parameter]
+    public RenderFragment? StringFirst { get; set; }
+
+    [Parameter]
+    public RenderFragment? StringSecond { get; set; }
+
+    private async Task RegularCustomerUpdated(ChangeEventArgs e)
+    {
+        if (e.Value != null) await OnRegularCustomerSelection.InvokeAsync((bool)e.Value);
+    }
+
+    private async Task LastClickedTenant(string fio)
+    {
+        await OnClickedTenant.InvokeAsync(fio);
+    }
+}

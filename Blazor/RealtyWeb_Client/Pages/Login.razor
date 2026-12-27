@@ -1,0 +1,62 @@
+@*
+КОНСПЕКТ: Вход в WASM-приложение
+- EditForm Model="@LoginData" OnValidSubmit="LoginAsync" + DataAnnotationsValidator + ValidationSummary.
+- После успешного входа SecurityToken записывается в localStorage; NavigateTo("./", true) — перезагрузка, чтобы провайдер прочитал токен.
+- OnInitializedAsync: AuthenticationStateProvider.GetAuthenticationStateAsync() — узнать текущего пользователя.
+*@
+@page "/login"
+@inject ILocalStorageService LocalStorageService
+@inject NavigationManager _NavigationManager
+@inject AuthenticationStateProvider Provider
+
+<PageTitle>Вход</PageTitle>
+
+@if (!string.IsNullOrWhiteSpace(userName))
+{
+    <span>Добро пожаловать: <b>@userName</b></span>
+}
+else
+{
+    @* Листинг 16.9. Блок для ввода учетных данных *@
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1>Внесите данные</h1>
+            <EditForm Model="@LoginData" OnValidSubmit="LoginAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <label for="username">Имя пользователя</label>
+                <InputText id="username" @bind-Value="@LoginData.UserName" class="form-control"></InputText>
+                <label for="password">Пароль</label>
+                <InputText type="password" id="password" @bind-Value="@LoginData.Password" class="form-control"></InputText>
+                <p class="my-4">
+                    <button type="submit" class="btn btn-primary">Войти</button>
+                </p>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    public LoginViewModel LoginData { get; set; } = new LoginViewModel();
+    public string userName = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await Provider.GetAuthenticationStateAsync();
+        userName = state?.User?.Identity?.Name ?? string.Empty;
+    }
+
+    protected async Task LoginAsync()
+    {
+        // Никакой реальной проверки пользователя в учебном примере нет.
+        // Не сохраняем пароль в хранилище браузера
+        var token = new SecurityToken()
+        {
+            UserName = LoginData.UserName,
+            AccessToken = Guid.NewGuid().ToString(),
+            ExpiredAt = DateTime.UtcNow.AddDays(1)
+        };
+        await LocalStorageService.SetAsync(nameof(SecurityToken), token);
+        _NavigationManager.NavigateTo("./", true);
+    }
+}

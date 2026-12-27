@@ -1,0 +1,19 @@
+﻿@*
+КОНСПЕКТ: Router клиента с авторизацией
+- Router AppAssembly; Found → AuthorizeRouteView (проверка [Authorize]); NotAuthorized/Authorizing — запасная разметка; NotFoundPage — страница для неизвестных адресов.
+- Сам компонент монтируется в #app (index.html), а не в HTML-документ, как на сервере.
+*@
+<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                <h1>Доступ запрещен</h1>
+                <p>Эта страница доступна только после входа. <a href="login">Войти</a></p>
+            </NotAuthorized>
+            <Authorizing>
+                <p>Выполняется авторизация...</p>
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>

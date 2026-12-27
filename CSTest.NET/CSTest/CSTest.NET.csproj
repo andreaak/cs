@@ -1,15 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <!--Nullable>enable</Nullable-->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	<IsTestProject>true</IsTestProject>
+    <LangVersion>14.0</LangVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DefineConstants>$(DefineConstants);CS10;CS4;CS5;CS6;CS7;CS8;CS9</DefineConstants>
+    <DefineConstants>$(DefineConstants);CS10;CS4;CS5;CS6;CS7;CS8;CS9;CS11;CS12;CS13;CS14</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

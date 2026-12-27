@@ -16,12 +16,12 @@ namespace CSTest._04_Class._05_Properties
         {
             set  // void SetField(string value)   -    Метод-мутатор - mutator   (setter)
             {
-                field = value;
+                @field = value;
             }
 
             get  // string GetField()             -    Метод-аксессор - accessor (getter)
             {
-                return field;
+                return @field;
             }
         }
 
@@ -60,17 +60,17 @@ namespace CSTest._04_Class._05_Properties
                 if (value == "Goodbye")
                     Debug.WriteLine("Вы ввели недопустимое значение. Повторите попытку.");
                 else
-                    field = value;
+                    @field = value;
             }
 
             get
             {
-                if (field == null)
+                if (@field == null)
                     return "В поле field отсутствуют данные.";
-                else if (field == "hello world")
-                    return field.ToUpper() + "!";
+                else if (@field == "hello world")
+                    return @field.ToUpper() + "!";
                 else
-                    return field;
+                    return @field;
             }
         }
 

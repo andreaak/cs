@@ -14,7 +14,7 @@ namespace TestTaskCrossager.Helpers
             return new ResiliencePipelineBuilder<Result<T>>()
                 .AddRetry(new RetryStrategyOptions<Result<T>>
                 {
-                    ShouldHandle = args => args.Outcome.Exception is SqlException { Number: 1205 }
+                    ShouldHandle = args => args.Outcome.Exception?.IsDeadlock() == true
                         ? PredicateResult.True()
                         : PredicateResult.False(),
 
@@ -33,6 +33,21 @@ namespace TestTaskCrossager.Helpers
                     }
                 })
                 .Build();
+        }
+
+        // EF Core wraps the SqlException: SaveChanges throws DbUpdateException, and the default
+        // execution strategy wraps transient errors in InvalidOperationException.
+        public static bool IsDeadlock(this Exception exception)
+        {
+            for (Exception? current = exception; current is not null; current = current.InnerException)
+            {
+                if (current is SqlException { Number: 1205 })
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

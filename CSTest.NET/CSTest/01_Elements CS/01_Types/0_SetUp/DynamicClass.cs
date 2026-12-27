@@ -26,8 +26,8 @@ namespace CSTest._01_Elements_CS._01_Types._0_Setup
 
         public dynamic Field
         {
-            get { return field; }
-            set { field = value; }
+            get { return this.field; }
+            set { this.field = value; }
         }
 
         // Динамические методы.

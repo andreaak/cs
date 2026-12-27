@@ -16,15 +16,24 @@ namespace HtmlParser.Language
         private Language lang;
         private AIProvider ai;
 
-        public GetDeRuAIDescParser(bool order, WordType type, string lang)
+        private readonly bool withPreposition;
+
+        public GetDeRuAIDescParser(bool order, WordType type, string lang, bool withPreposition = false)
             : base(order, type)
         {
+            this.withPreposition = withPreposition;
             this.lang = lang.GetLanguage();
-            ai = new AIProvider(); 
+            ai = new AIProvider();
         }
 
         public void Parse(IList<string> lines)
         {
+            if (withPreposition && _type == WordType.Verb)
+            {
+                ParseVerbsWithPreposition(lines);
+                return;
+            }
+
             var temp = lines.Where(l => !string.IsNullOrEmpty(l)).Distinct();//.Distinct();
             var list = _order ?
                 temp.OrderBy(l => l).ToArray() :
@@ -44,6 +53,79 @@ namespace HtmlParser.Language
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Input lines (tab separated): verb [sich] preposition,
+        /// e.g. "abgrenzen\tsich\tvon" or "abbuchen\t\tvon".
+        /// Writes the GPT description of the verb used with that preposition.
+        /// </summary>
+        private void ParseVerbsWithPreposition(IList<string> lines)
+        {
+            var temp = lines.Where(l => !string.IsNullOrWhiteSpace(l)).Distinct();
+            var list = _order ?
+                temp.OrderBy(l => l).ToArray() :
+                temp.ToArray();
+
+            using (var sw = File.CreateText("out.txt"))
+            using (var swError = File.CreateText("notFound.txt"))
+            {
+                foreach (var line in list)
+                {
+                    Console.WriteLine(line);
+
+                    var item = ParseVerbPrepLine(line);
+                    if (item == null)
+                    {
+                        swError.WriteLine(line);
+                        swError.Flush();
+                        continue;
+                    }
+
+                    item.Description = ai.GetVerbPrepDescription(item.Verb, item.Sich, item.Prap);
+
+                    if (string.IsNullOrEmpty(item.Description))
+                    {
+                        swError.WriteLine(line);
+                        swError.Flush();
+                    }
+
+                    item.Write(sw);
+                    sw.Flush();
+                }
+            }
+        }
+
+        private static VerbPrapItem ParseVerbPrepLine(string line)
+        {
+            var parts = line.Replace("|", "").Split('\t')
+                .Select(p => p.Trim())
+                .ToArray();
+
+            // Fallback for lines separated by spaces instead of tabs.
+            if (parts.Length == 1)
+            {
+                parts = parts[0].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            }
+
+            var verb = parts[0];
+            var rest = parts.Skip(1).Where(p => p.Length > 0).ToList();
+
+            var item = new VerbPrapItem { Verb = verb };
+
+            if (rest.Count > 0 && rest[0].Equals("sich", StringComparison.OrdinalIgnoreCase))
+            {
+                item.Sich = true;
+                rest.RemoveAt(0);
+            }
+
+            if (string.IsNullOrEmpty(verb) || rest.Count == 0)
+            {
+                return null;
+            }
+
+            item.Prap = rest[0];
+            return item;
         }
 
         private WordClass Parse(string de)

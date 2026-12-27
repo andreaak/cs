@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using HtmlAgilityPack;
+﻿using HtmlAgilityPack;
 using HtmlParser.Language.Extensions;
 using HtmlParser.Language.HTMLClients;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace HtmlParser.Language.Containers
 {
@@ -26,62 +27,123 @@ namespace HtmlParser.Language.Containers
         public string GetLevel()
         {
             var document = GetDocument();
-            var t = document?.DocumentNode.SelectNodes(".//div[contains(@class, 'entry-body__el')]");
+            var nodes = document?.DocumentNode.SelectNodes(".//div[contains(@class, 'entry-body__el')]");
 
-            if(t == null)
+            if(nodes == null)
             {
                 return "";
             }
             var set = new HashSet<string>();
 
-            foreach (var n in t)
+            foreach (var node in nodes)
             {
-                var wordCl = n.SelectSingleNode(".//span[@class='pos dpos']")?.InnerText.Trim();
-                
-                if (Convert(wordCl?.ToLower()) == _wordClass)
+                var wordCl = node.SelectNodes(".//span[@class='pos dpos']")?.Select(i => i.InnerText.Trim());
+
+                if (wordCl == null)
                 {
-                    var levels = n.SelectNodes(".//span[contains(@class, 'epp-xref')]")?.ToArray() ?? Array.Empty<HtmlNode>();
-
-
-                    set.UnionWith(levels.Select(l => l.InnerText.Trim()).OrderBy(l => l)); //levels.Select(l => l.InnerText.Trim()).OrderBy(l => l).FirstOrDefault();
+                    continue;
                 }
+                foreach (var cl in wordCl)
+                {
+                    if (Convert(cl?.ToLower()) == _wordClass)
+                    {
+                        var levels = node.SelectNodes(".//span[contains(@class, 'epp-xref')]")?.ToArray() ?? Array.Empty<HtmlNode>();
+
+
+                        set.UnionWith(levels.Select(l => l.InnerText.Trim()).OrderBy(l => l));
+
+                    }
+                }
+
             }
-            
-            
-            //var levels = document.DocumentNode.SelectNodes(".//  span[contains(@class, 'epp-xref')]")?.ToArray() ?? Array.Empty<HtmlNode>();
-            return set.OrderBy(l => l).FirstOrDefault() ?? ""; //levels.Select(l => l.InnerText.Trim()).OrderBy(l => l).FirstOrDefault();
+            return set.OrderBy(l => l).FirstOrDefault() ?? ""; 
         }
 
         public string GetDescription()
         {
             var document = GetDocument();
-            var t = document?.DocumentNode.SelectNodes(".//div[contains(@class, 'entry-body__el')]");
+            var nodes = document?.DocumentNode.SelectNodes(".//div[contains(@class, 'entry-body__el')]");
 
-            if (t == null)
+            if (nodes == null)
             {
                 return "";
             }
 
             var list = new List<string>();
-            foreach (var n in t)
+            foreach (var node in nodes)
             {
-                var wordCl = n.SelectSingleNode(".//span[@class='pos dpos']")?.InnerText.Trim();
+                var wordCl = node.SelectNodes(".//span[@class='pos dpos']")?.Select(i => i.InnerText.Trim());
 
-                if (Convert(wordCl?.ToLower()) == _wordClass)
+                if (wordCl == null)
                 {
-                    var descriptions = n.SelectNodes(".//div[contains(@class, 'pr dsense')]")?.ToArray() ?? Array.Empty<HtmlNode>();
+                    continue;
+                }
 
-
-                    foreach (var description in descriptions)
+                foreach (var cl in wordCl)
+                {
+                    if (Convert(cl?.ToLower()) == _wordClass)
                     {
-                        var sense = description.SelectSingleNode(".//h3[@class='dsense_h']/span[@class='guideword dsense_gw']")?.InnerText.PonsNormalize();
-                        var dsc = description.SelectSingleNode(".//div[@class='def ddef_d db']")?.InnerText.PonsNormalize();
-                        var ru = description.SelectSingleNode(".//div[@class='def-body ddef_b']/span[@lang='ru']")?.InnerText.PonsNormalize();
-                        var en = description.SelectSingleNode(".//div[@class='def-body ddef_b']/div[@class='examp dexamp']")?.InnerText.PonsNormalize();
+                        var descriptions = node.SelectNodes(".//div[@class='pr dsense ']")?.ToArray() ?? Array.Empty<HtmlNode>();
+                        if(!descriptions.Any())
+                        {
+                            descriptions = node.SelectNodes(".//div[@class='pr dsense'] | .//div[@class='pr dsense dsense-noh'] ")?.ToArray() ?? Array.Empty<HtmlNode>();
+                        }
 
-                        list.Add((!string.IsNullOrEmpty(sense) ? sense + ": " : "") + $"{dsc} --- {ru} -- {en}");
+                        foreach (var description in descriptions)
+                        {
+                            var sense = description.SelectSingleNode(".//h3[@class='dsense_h']/span[@class='guideword dsense_gw']")?.InnerText.PonsNormalize();
+                            var dsc = description.SelectSingleNode(".//div[@class='def ddef_d db']")?.InnerText.PonsNormalize();
+                            var ru = description.SelectSingleNode(".//div[@class='def-body ddef_b']/span[@lang='ru']")?.InnerText.PonsNormalize();
+                            var en = description.SelectSingleNode(".//div[@class='def-body ddef_b']/div[@class='examp dexamp']")?.InnerText.PonsNormalize();
+                            var level = description.SelectSingleNode(".//div[@class='ddef_h']//span[@class='def-info ddef-info']")?.InnerText.PonsNormalize();
+
+                            list.Add((!string.IsNullOrEmpty(sense) ? sense + ": " : "") + $"{level} {dsc} --- {ru} -- {en}");
+                        }
+
                     }
-                    
+                }
+            }
+
+            return string.Join(" ## ", list);
+        }
+
+        public string GetTranslation()
+        {
+            var document = GetDocument();
+            var nodes = document?.DocumentNode.SelectNodes(".//div[contains(@class, 'entry-body__el')]");
+
+            if (nodes == null)
+            {
+                return "";
+            }
+
+            var list = new List<string>();
+            foreach (var node in nodes)
+            {
+                var wordCl = node.SelectNodes(".//span[@class='pos dpos']")?.Select(i => i.InnerText.Trim());
+                if (wordCl == null)
+                {
+                    continue;
+                }
+
+                foreach (var cl in wordCl)
+                {
+                    if (Convert(cl?.ToLower()) == _wordClass)
+                    {
+                        var descriptions = node.SelectNodes(".//div[@class='pr dsense ']")?.ToArray() ?? Array.Empty<HtmlNode>();
+                        if (!descriptions.Any())
+                        {
+                            descriptions = node.SelectNodes(".//div[@class='pr dsense'] | .//div[@class='pr dsense dsense-noh'] ")?.ToArray() ?? Array.Empty<HtmlNode>();
+                        }
+
+                        foreach (var description in descriptions)
+                        {
+                            var sense = description.SelectSingleNode(".//h3[@class='dsense_h']/span[@class='guideword dsense_gw']")?.InnerText.PonsNormalize();
+                            var ru = description.SelectSingleNode(".//div[@class='def-body ddef_b']/span[@lang='ru']")?.InnerText.PonsNormalize();
+                            list.Add((!string.IsNullOrEmpty(sense) ? sense + ": " : "") + ru);
+                        }
+
+                    }
                 }
             }
 
